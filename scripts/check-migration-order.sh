@@ -3,11 +3,11 @@
 # sorts before the newest migration already on the base branch. db.Strict is on,
 # so a database that applied the newer migration would refuse to start.
 #
-# Usage: scripts/check-migration-order.sh [base-ref]   (default: origin/main)
+# Usage: scripts/check-migration-order.sh [base-ref]   (default: origin/master)
 # Fix: rename the new file with a fresh timestamp (the leading digits).
 set -euo pipefail
 
-base="${1:-origin/main}"
+base="${1:-origin/master}"
 dir="db/migrations"
 
 if ! git rev-parse --verify --quiet "$base" >/dev/null; then

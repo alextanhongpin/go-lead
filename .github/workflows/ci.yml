@@ -112,15 +112,15 @@ jobs:
         run: make check-generated
 
   migration-order:
-    name: Migrations sort after main
+    name: Migrations sort after master
     runs-on: ubuntu-latest
     steps:
-      # Full history so origin/main and the merge base are available.
+      # Full history so origin/master and the merge base are available.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       # Fails if a migration added in this branch sorts before the newest one
-      # on origin/main (db.Strict would refuse to start such a database).
+      # on origin/master (db.Strict would refuse to start such a database).
       - name: Check migration order
-        run: scripts/check-migration-order.sh origin/main
+        run: scripts/check-migration-order.sh origin/master

@@ -177,7 +177,7 @@ The `app` service reads `.env`, overrides `DATABASE_URL` to reach the `db` servi
 | Test | `go test -race ./...` (Docker is available for the Postgres test containers); includes the end-to-end test and the `schema.sql` drift check |
 | Frontend | `npm test` and `npm run build` in `web` (type check included) |
 | Generated code is up to date | `make check-generated` |
-| Migrations sort after main | `scripts/check-migration-order.sh origin/main` (checkout with `fetch-depth: 0`); fails if a migration added on the branch sorts before the newest one on `origin/main`. Fix by renaming the new file with a fresh timestamp after rebasing |
+| Migrations sort after master | `scripts/check-migration-order.sh origin/master` (checkout with `fetch-depth: 0`); fails if a migration added on the branch sorts before the newest one on `origin/master`. Fix by renaming the new file with a fresh timestamp after rebasing |
 
 Those jobs share [`.github/actions/go-cache`](./.github/actions/go-cache/action.yml): one module cache keyed on `go.sum` and `tools/go.sum`, saved right after `go mod download` (so a failing job still keeps it), and one build cache per job, saved when the job succeeds.
 

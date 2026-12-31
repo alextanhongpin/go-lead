@@ -41,7 +41,7 @@ Ordered SQL migration files managed by [dbmate](https://github.com/amacneil/dbma
 
 ## Invariants
 
-- [`../postgres.go:Migrate`] `db.Strict = true` disallows out-of-order migrations, so a new migration's version prefix must sort after every applied one. Applied migrations are never edited; schema changes go in a new file. CI checks the order against `origin/main` with `scripts/check-migration-order.sh`. `make migrate` does not pass dbmate's `--strict` option, so the CLI does not enforce the order.
+- [`../postgres.go:Migrate`] `db.Strict = true` disallows out-of-order migrations, so a new migration's version prefix must sort after every applied one. Applied migrations are never edited; schema changes go in a new file. CI checks the order against `origin/master` with `scripts/check-migration-order.sh`. `make migrate` does not pass dbmate's `--strict` option, so the CLI does not enforce the order.
 - [`../postgres.go:Migrate`, `Makefile.dbmate.mk`] The app and `make migrate` both take dbmate's migration lock and wait up to 30 seconds for it, so concurrent runs do not race. `make rollback` takes no lock: do not run it while another migration is running.
 - [`20261123000002_users_case_insensitive_unique.sql`] `app.users.username` and `app.users.email` are unique case-insensitively (`John` conflicts with `john`). The database stores the case it is given; the application keeps it for usernames but lowercases emails first (`domain/user.go`).
 - [`20261123000003_users_check_constraints.sql`] `app.users.username` is 1–32 characters (`char_length`, i.e. characters, not bytes), matching `domain/user.go:MaxUsernameLength = 32`, which counts with `utf8.RuneCountInString`.

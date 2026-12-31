@@ -10,7 +10,7 @@ Repository maintenance scripts, both run by `.github/workflows/ci.yml`.
 
 ## Interface
 
-- [`check-migration-order.sh`] `scripts/check-migration-order.sh [base-ref]`. `base-ref` defaults to `origin/main`.
+- [`check-migration-order.sh`] `scripts/check-migration-order.sh [base-ref]`. `base-ref` defaults to `origin/master`.
 - [`check-migration-order.sh`] Exit codes: `0` order is fine; `1` at least one added migration sorts before the newest on `base-ref`; `2` `base-ref` not found.
 - To fix a migration order failure, rename the new file with a fresh timestamp (the leading digits).
 - [`check-depguard.sh`] `scripts/check-depguard.sh`, or `make lint-rules`. No arguments; `GOLANGCI_LINT` overrides the binary. Exits `0` if every case gives the expected result, `1` otherwise.
@@ -35,4 +35,4 @@ Repository maintenance scripts, both run by `.github/workflows/ci.yml`.
 
 ## Verification
 
-- Run: `scripts/check-migration-order.sh origin/main` and `make lint-rules`
+- Run: `scripts/check-migration-order.sh origin/master` and `make lint-rules`
