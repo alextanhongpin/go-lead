@@ -30,7 +30,7 @@ begin
   values (dev_id, 'REQUESTFORMREQUESTFORM2222', 'Service requests', 'Tell us what you need',
     'Pick a service and leave your details. We reply within one working day.', 'Send request',
     'Your request is in. We will write back within one working day.', true,
-    array['Website design', 'Branding', 'Online shop', 'Search optimisation', 'Hosting and support', 'Something else'], 140, 0);
+    array['AI agents and automation', 'AI chatbot', 'AI training for teams', 'Vibe coding: idea to app', 'Vibe-coded app rescue', 'Cybersecurity check', 'Website design', 'Something else'], 140, 0);
 
   insert into app.leads (owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, follow_up_on, last_contacted_at, created_at)
   select

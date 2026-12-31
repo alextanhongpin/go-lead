@@ -6,6 +6,7 @@ A lead generation tool: publish a form, get scored leads, and follow up on time.
 - **Capture**: forms with a public link and an embed code, a campaign tag per link, and view and answer counts. CSV import with column matching and duplicate detection.
 - **Prioritise**: every lead gets a score out of 100, and the lead shows which rules gave the points.
 - **Follow up**: the Today page lists who is due and which new leads are best. Logging a call can set the next date in the same step.
+- **AI agents**: in a browser with [WebMCP](https://github.com/webmachinelearning/webmcp), an agent can find and update your leads, and a visitor's agent can fill in a request page. See [`web/README.md`](web/README.md#agent-tools).
 - **Pipeline**: six stages on a drag-and-drop board, with the value of each stage.
 
 ## Quick start

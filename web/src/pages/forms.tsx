@@ -31,7 +31,16 @@ const REQUEST_PAGE: FormInput = {
   button_label: "Send request",
   thanks: "Your request is in. We'll be in touch shortly.",
   ask_phone: true,
-  services: ["Consultation", "Something else"],
+  services: [
+    "AI agents and automation",
+    "AI chatbot",
+    "AI training for teams",
+    "Vibe coding: idea to app",
+    "Vibe-coded app rescue",
+    "Cybersecurity check",
+    "Website design",
+    "Something else",
+  ],
 };
 
 export default function FormsPage() {

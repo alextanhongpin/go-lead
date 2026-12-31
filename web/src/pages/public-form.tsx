@@ -2,8 +2,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useParams, useSearchParams } from "react-router";
 import { ApiError, api, type Submission } from "../api/client";
+import { visitorTools } from "../agent-tools";
 import { FormView } from "../form-view";
 import { LoadError } from "../ui";
+import { useTools } from "../webmcp";
 
 export function PublicFormPage() {
   const { slug = "" } = useParams();
@@ -18,6 +20,9 @@ export function PublicFormPage() {
     refetchOnReconnect: false,
   });
   const submit = useMutation({ mutationFn: (values: Submission) => api.submit(slug, { ...values, campaign }) });
+
+  // Sending through the mutation makes the page show the result to the visitor.
+  useTools(form.data ? slug : "", form.data ? visitorTools(form.data, submit.mutateAsync) : []);
 
   useEffect(() => {
     if (form.data) document.title = form.data.headline;
