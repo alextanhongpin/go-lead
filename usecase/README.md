@@ -36,7 +36,7 @@ Go package `usecase`: application business logic and orchestration between HTTP 
 - [`lead.go:Update`, `LogEvent`] Read, change and write run in one transaction on a locked row, so concurrent edits do not undo each other. A change of stage adds a `status` event.
 - [`lead.go:LogEvent`] A call, email or meeting stamps `LastContactedAt` and moves a `new` lead to `contacted`. A note does neither.
 - [`lead.go:Import`] At most 1000 rows. Invalid rows are reported and duplicates skipped; neither stops the others. Every imported lead starts as `new`.
-- [`form.go:Submit`] If the owner already has the email, the submission is added to that lead's timeline and fills only its blank fields, so a stranger cannot overwrite a lead. The caller is not told which case it was. An insert that loses a race for the same email is retried once.
+- [`form.go:Submit`] If the owner already has the email, the submission is added to that lead's timeline and fills only its blank fields (a second service request keeps the first `Service` and shows the new one on the timeline), so a stranger cannot overwrite a lead. The caller is not told which case it was. An insert that loses a race for the same email is retried once.
 - [`form.go:Update`] Keeps the slug, so published links go on working. Deleting a form keeps its leads.
 - [`lead.go:Stats`] Returns every stage (zeros included) and the last 30 days in the given timezone.
 - The password hash is never part of `domain.User`, `domain.Token`, or `SignupResult`.

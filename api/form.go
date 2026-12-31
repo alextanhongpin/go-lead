@@ -124,6 +124,7 @@ func (h *FormHandler) viewForm(w http.ResponseWriter, r *http.Request) {
 		AskTitle:    form.AskTitle,
 		AskPhone:    form.AskPhone,
 		AskMessage:  form.AskMessage,
+		Services:    form.Services,
 	}}, http.StatusOK)
 }
 
@@ -147,6 +148,7 @@ func (h *FormHandler) submitForm(w http.ResponseWriter, r *http.Request) {
 		Phone:    deref(body.Phone),
 		Message:  deref(body.Message),
 		Campaign: deref(body.Campaign),
+		Service:  deref(body.Service),
 	})
 	if err != nil {
 		h.Next(w, r, err)
@@ -158,16 +160,17 @@ func (h *FormHandler) submitForm(w http.ResponseWriter, r *http.Request) {
 // saveFormRequest is apiclientmodel.SaveFormRequest with pointers for the
 // flags, so that leaving one out is an error and does not switch it off.
 type saveFormRequest struct {
-	Name        string `json:"name"`
-	Headline    string `json:"headline"`
-	Intro       string `json:"intro"`
-	ButtonLabel string `json:"button_label"`
-	Thanks      string `json:"thanks"`
-	AskCompany  *bool  `json:"ask_company"`
-	AskTitle    *bool  `json:"ask_title"`
-	AskPhone    *bool  `json:"ask_phone"`
-	AskMessage  *bool  `json:"ask_message"`
-	Active      *bool  `json:"active"`
+	Name        string   `json:"name"`
+	Headline    string   `json:"headline"`
+	Intro       string   `json:"intro"`
+	ButtonLabel string   `json:"button_label"`
+	Thanks      string   `json:"thanks"`
+	AskCompany  *bool    `json:"ask_company"`
+	AskTitle    *bool    `json:"ask_title"`
+	AskPhone    *bool    `json:"ask_phone"`
+	AskMessage  *bool    `json:"ask_message"`
+	Active      *bool    `json:"active"`
+	Services    []string `json:"services"`
 }
 
 func decodeForm(r *http.Request) (usecase.SaveFormRequest, error) {
@@ -191,6 +194,7 @@ func decodeForm(r *http.Request) (usecase.SaveFormRequest, error) {
 		AskPhone:    *b.AskPhone,
 		AskMessage:  *b.AskMessage,
 		Active:      *b.Active,
+		Services:    b.Services,
 	}, nil
 }
 
@@ -208,6 +212,7 @@ func toClientForm(f *domain.Form) apiclientmodel.Form {
 		AskPhone:    f.AskPhone,
 		AskMessage:  f.AskMessage,
 		Active:      f.Active,
+		Services:    f.Services,
 		Views:       f.Views,
 		Submissions: f.Submissions,
 		CreatedAt:   f.CreatedAt,

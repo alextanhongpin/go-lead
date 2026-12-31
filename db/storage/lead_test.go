@@ -142,7 +142,7 @@ func TestLeadRepositoryImport(t *testing.T) {
 	r.newLead(t, owner, "Ada", func(l *domain.Lead) { l.Email = "ada@x.example" })
 
 	row := func(name, email string) domain.Lead {
-		return domain.Lead{Name: name, Email: email, Source: domain.SourceImport, Status: domain.LeadNew, Value: 5, Score: 25}
+		return domain.Lead{Name: name, Email: email, Source: domain.SourceImport, Status: domain.LeadNew, Service: "Design", Value: 5, Score: 25}
 	}
 	ids, err := r.leads.ImportLeads(ctx, owner, []domain.Lead{
 		row("Ada again", "Ada@x.example"), row("Bo", "bo@x.example"), row("Bo twice", "bo@x.example"), row("No email", ""), row("No email 2", ""),
@@ -154,6 +154,7 @@ func TestLeadRepositoryImport(t *testing.T) {
 	got, err := r.leads.LockLeadByEmail(ctx, owner, "BO@x.example")
 	is.NoError(err)
 	is.Equal("Bo", got.Name, "columns line up")
+	is.Equal("Design", got.Service)
 	is.Equal(int64(5), got.Value)
 	is.Equal(int32(25), got.Score)
 	events, err := r.leads.ListLeadEvents(ctx, owner, got.ID, 1<<60, 5)
@@ -225,7 +226,7 @@ func TestFormRepository(t *testing.T) {
 	r := newRepos(t)
 	ctx, is := t.Context(), assert.New(t)
 	owner, other := r.newUser(t, "form.owner"), r.newUser(t, "form.other")
-	form := domain.Form{OwnerID: owner, Slug: "slug-1", Name: "Contact", Headline: "Hi", ButtonLabel: "Go", Thanks: "Ta", AskPhone: true, Active: true}
+	form := domain.Form{OwnerID: owner, Slug: "slug-1", Name: "Contact", Headline: "Hi", ButtonLabel: "Go", Thanks: "Ta", AskPhone: true, Active: true, Services: []string{"Design", `a,"b"`}}
 
 	f, err := r.forms.CreateForm(ctx, form)
 	if !is.NoError(err) {
@@ -241,6 +242,7 @@ func TestFormRepository(t *testing.T) {
 	counted, err := r.forms.SubmitActiveForm(ctx, "slug-1")
 	is.NoError(err)
 	is.Equal(int64(2), counted.Views)
+	is.Equal(form.Services, counted.Services)
 	is.Equal(int64(1), counted.Submissions)
 	is.Equal(f.UpdatedAt, counted.UpdatedAt, "counting is not an edit")
 
@@ -272,7 +274,7 @@ func TestLeadRepositoryTransactionCoversForms(t *testing.T) {
 	r := newRepos(t)
 	ctx, is := t.Context(), assert.New(t)
 	owner := r.newUser(t, "tx.owner")
-	_, err := r.forms.CreateForm(ctx, domain.Form{OwnerID: owner, Slug: "tx", Name: "n", Headline: "h", ButtonLabel: "b", Thanks: "t", Active: true})
+	_, err := r.forms.CreateForm(ctx, domain.Form{OwnerID: owner, Slug: "tx", Name: "n", Headline: "h", ButtonLabel: "b", Thanks: "t", Active: true, Services: []string{}})
 	is.NoError(err)
 
 	rollback := fmt.Errorf("rollback")

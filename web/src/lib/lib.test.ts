@@ -26,8 +26,8 @@ describe("import mapping", () => {
     ]);
   });
   it("round-trips the header of our own export", () => {
-    expect(guessMapping("name,email,company,title,phone,website,status,score,value,source,campaign,follow_up_on,last_contacted_at,created_at,message".split(","))).toEqual([
-      "name", "email", "company", "title", "phone", "website", "", "", "value", "source", "campaign", "", "", "", "message",
+    expect(guessMapping("name,email,company,title,phone,website,status,score,value,source,campaign,service,follow_up_on,last_contacted_at,created_at,message".split(","))).toEqual([
+      "name", "email", "company", "title", "phone", "website", "", "", "value", "source", "campaign", "service", "", "", "", "message",
     ]);
   });
   it("builds a lead", () => {

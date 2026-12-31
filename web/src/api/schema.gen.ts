@@ -399,6 +399,11 @@ export interface components {
             /** @enum {string} */
             source: "form" | "import" | "referral" | "event" | "outbound" | "other";
             /**
+             * @description What the lead asked for.
+             * @example Website design
+             */
+            service: string;
+            /**
              * @description Where the lead came from in more detail, such as utm_campaign.
              * @example spring-webinar
              */
@@ -466,6 +471,11 @@ export interface components {
             /** @enum {string} */
             source?: "form" | "import" | "referral" | "event" | "outbound" | "other";
             /**
+             * @description What the lead asked for.
+             * @example Website design
+             */
+            service?: string;
+            /**
              * @description Where the lead came from in more detail, such as utm_campaign.
              * @example spring-webinar
              */
@@ -529,6 +539,11 @@ export interface components {
             website?: string;
             /** @enum {string} */
             source?: "form" | "import" | "referral" | "event" | "outbound" | "other";
+            /**
+             * @description What the lead asked for.
+             * @example Website design
+             */
+            service?: string;
             /**
              * @description Where the lead came from in more detail, such as utm_campaign.
              * @example spring-webinar
@@ -661,6 +676,14 @@ export interface components {
             created_at: string;
             /** Format: date-time */
             updated_at: string;
+            /**
+             * @description What a visitor must choose one from. Empty when the form does not ask.
+             * @example [
+             *       "Website design",
+             *       "Branding"
+             *     ]
+             */
+            services: string[];
         };
         /** @description The full content of the form. Name and email are always asked. */
         SaveFormRequest: {
@@ -689,6 +712,14 @@ export interface components {
             ask_message: boolean;
             /** @description An inactive form is 404 for visitors. */
             active: boolean;
+            /**
+             * @description What a visitor must choose one from. Leave it out for a form that does not ask. Blanks and repeats are dropped.
+             * @example [
+             *       "Website design",
+             *       "Branding"
+             *     ]
+             */
+            services?: string[];
         };
         /** @description What a visitor needs to render a form. */
         PublicForm: {
@@ -704,6 +735,14 @@ export interface components {
             ask_title: boolean;
             ask_phone: boolean;
             ask_message: boolean;
+            /**
+             * @description What the visitor must choose one from. Empty when the form does not ask.
+             * @example [
+             *       "Website design",
+             *       "Branding"
+             *     ]
+             */
+            services: string[];
         };
         /** @description Fields that the form does not ask for are ignored. */
         SubmitFormRequest: {
@@ -719,6 +758,11 @@ export interface components {
             phone?: string;
             /** @example We need this by March. */
             message?: string;
+            /**
+             * @description One of the form's services, spelled the same. Required if the form has any.
+             * @example Website design
+             */
+            service?: string;
             /** @example spring-webinar */
             campaign?: string;
             /** @description A trap for bots. People never see it; a submission that fills it in is dropped. */

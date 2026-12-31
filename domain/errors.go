@@ -20,6 +20,7 @@ var (
 	ErrLeadExists           = cause.New(codes.Exists, "lead/exists", "You already have a lead with this email")
 	ErrInvalidLeadName      = cause.New(codes.BadRequest, "lead/invalid_name", "A name or an email is required, and the name must be at most 200 characters")
 	ErrInvalidLeadEmail     = cause.New(codes.BadRequest, "lead/invalid_email", "Email is invalid")
+	ErrInvalidLeadService   = cause.New(codes.BadRequest, "lead/invalid_service", "Choose one of the listed services")
 	ErrInvalidLeadText      = cause.New(codes.BadRequest, "lead/invalid_text", "One of the fields is too long")
 	ErrInvalidLeadStatus    = cause.New(codes.BadRequest, "lead/invalid_status", "Status must be new, contacted, qualified, proposal, won or lost")
 	ErrInvalidLeadSource    = cause.New(codes.BadRequest, "lead/invalid_source", "Source must be form, import, referral, event, outbound or other")
@@ -33,9 +34,10 @@ var (
 	// Form domain errors
 	// ErrFormNotFound also covers another user's form and, for the public, an
 	// inactive one.
-	ErrFormNotFound    = cause.New(codes.NotFound, "form/not_found", "Form not found")
-	ErrInvalidFormName = cause.New(codes.BadRequest, "form/invalid_name", "Name is required and must be at most 100 characters")
-	ErrInvalidFormText = cause.New(codes.BadRequest, "form/invalid_text", "Headline is required, and one of the texts may be too long")
+	ErrFormNotFound        = cause.New(codes.NotFound, "form/not_found", "Form not found")
+	ErrInvalidFormName     = cause.New(codes.BadRequest, "form/invalid_name", "Name is required and must be at most 100 characters")
+	ErrInvalidFormServices = cause.New(codes.BadRequest, "form/invalid_services", "A form can offer at most 20 services, each at most 100 characters")
+	ErrInvalidFormText     = cause.New(codes.BadRequest, "form/invalid_text", "Headline is required, and one of the texts may be too long")
 
 	// Auth domain errors
 	// ErrInvalidCredentials is returned for every login failure, so a caller

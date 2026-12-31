@@ -39,6 +39,11 @@ function Detail({ lead, onClose }: { lead: Lead; onClose: () => void }) {
     <>
       <div className="lead-head">
         <p>{[lead.title, lead.company].filter(Boolean).join(" at ") || "No company yet"}</p>
+        {lead.service && (
+          <p className="wants">
+            Wants <b>{lead.service}</b>
+          </p>
+        )}
         <StatusSelect label="Stage" value={lead.status} onChange={(status) => save({ status }, `Moved to ${statusLabel(status)}`)} />
         {lead.email && (
           <a className="button" href={`mailto:${lead.email}`}>
@@ -65,6 +70,7 @@ function Detail({ lead, onClose }: { lead: Lead; onClose: () => void }) {
           <Editable lead={lead} field="title" label="Job title" save={save} />
           <Editable lead={lead} field="phone" label="Phone" type="tel" save={save} />
           <Editable lead={lead} field="website" label="Website" save={save} />
+          <Editable lead={lead} field="service" label="Wants" save={save} />
           <Editable lead={lead} field="value" label="Estimated value" save={save} />
           <Field label="Source">
             <select id="lead-source" value={lead.source} onChange={(e) => save({ source: e.target.value as Lead["source"] })}>
@@ -260,7 +266,7 @@ function Timeline({ id }: { id: number }) {
   );
 }
 
-type TextField = "name" | "email" | "company" | "title" | "phone" | "website" | "campaign" | "value";
+type TextField = "name" | "email" | "company" | "title" | "phone" | "website" | "campaign" | "service" | "value";
 
 /** Saves when the user leaves the field. */
 function Editable(props: { lead: Lead; field: TextField; label: string; type?: string; save: (p: LeadPatch) => void }) {

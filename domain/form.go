@@ -1,6 +1,10 @@
 package domain
 
-import "time"
+import (
+	"slices"
+	"strings"
+	"time"
+)
 
 // Form is a public capture form. Anyone who knows the slug can read an active
 // form and submit it; each submission becomes a lead of the form's owner.
@@ -13,6 +17,9 @@ type Form struct {
 	Intro       string
 	ButtonLabel string
 	Thanks      string
+	// Services are what a visitor must choose one from. Empty: the form does not
+	// ask.
+	Services []string
 	// Name and email are always asked.
 	AskCompany  bool
 	AskTitle    bool
@@ -31,10 +38,12 @@ const (
 	MaxFormIntroLength    = 1000
 	MaxFormButtonLength   = 40
 	MaxFormThanksLength   = 500
+	MaxFormServices       = 20
+	MaxServiceLength      = 100
 )
 
 // Normalize trims the form's texts, fills in the default button and thank-you
-// message, and validates the lengths.
+// message, drops blank and repeated services, and validates the lengths.
 func (f *Form) Normalize() error {
 	for _, s := range []*string{&f.Name, &f.Headline, &f.Intro, &f.ButtonLabel, &f.Thanks} {
 		*s = CleanText(*s)
@@ -52,6 +61,23 @@ func (f *Form) Normalize() error {
 		tooLong(f.ButtonLabel, MaxFormButtonLength) || tooLong(f.Thanks, MaxFormThanksLength) {
 		return ErrInvalidFormText
 	}
+
+	services := []string{}
+	for _, s := range f.Services {
+		s = CleanText(s)
+		same := func(other string) bool { return strings.EqualFold(s, other) }
+		if s == "" || slices.ContainsFunc(services, same) {
+			continue
+		}
+		if tooLong(s, MaxServiceLength) {
+			return ErrInvalidFormServices
+		}
+		services = append(services, s)
+	}
+	if len(services) > MaxFormServices {
+		return ErrInvalidFormServices
+	}
+	f.Services = services
 	return nil
 }
 
@@ -78,6 +104,12 @@ func (f *Form) Accept(l Lead) (Lead, error) {
 	}
 	if f.AskMessage {
 		lead.Message = l.Message
+	}
+	if len(f.Services) > 0 {
+		lead.Service = CleanText(l.Service)
+		if !slices.Contains(f.Services, lead.Service) {
+			return Lead{}, ErrInvalidLeadService
+		}
 	}
 	if CleanText(lead.Email) == "" {
 		return Lead{}, ErrInvalidLeadEmail

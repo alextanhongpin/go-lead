@@ -56,7 +56,7 @@ export function TodayPage() {
             <ul className="queue">
               {freshLeads.map((l) => (
                 <li key={l.id}>
-                  <LeadLink lead={l} note={`added ${ago(l.created_at)}`} />
+                  <LeadLink lead={l} note={[l.service, `added ${ago(l.created_at)}`].filter(Boolean).join(", ")} />
                   <Score value={l.score} />
                 </li>
               ))}
@@ -234,10 +234,10 @@ function Welcome({ newLead }: { newLead: () => void }) {
       <h1>Bring in your first leads</h1>
       <ol>
         <li>
-          <h2>Publish a form</h2>
-          <p>Share a link or put it on your website. Every answer becomes a scored lead.</p>
-          <Link className="button primary" to="/forms/new">
-            Make a form
+          <h2>Publish a request page</h2>
+          <p>People pick a service and leave their details. Every request becomes a scored lead.</p>
+          <Link className="button primary" to="/forms/new?type=request">
+            Make a page
           </Link>
         </li>
         <li>

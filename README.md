@@ -2,6 +2,7 @@
 
 A lead generation tool: publish a form, get scored leads, and follow up on time. One Go binary with a PostgreSQL database and an embedded React frontend, based on [go-postgres-template](https://github.com/alextanhongpin/go-postgres-template).
 
+- **Service requests**: a public page where people pick one of your services and leave their details. Each request becomes a lead that says what they want.
 - **Capture**: forms with a public link and an embed code, a campaign tag per link, and view and answer counts. CSV import with column matching and duplicate detection.
 - **Prioritise**: every lead gets a score out of 100, and the lead shows which rules gave the points.
 - **Follow up**: the Today page lists who is due and which new leads are best. Logging a call can set the next date in the same step.
@@ -211,6 +212,6 @@ The Makefile loads `.env` if present (`-include .env`) and exports it; targets t
 | `make sql name=<name>` | `dbmate new <name>` | Create a new migration (dbmate runs in Docker) |
 | `make migrate` / `make rollback` | `dbmate migrate` / `dbmate rollback` | Apply or undo migrations; `migrate` waits up to 30s for the migration lock, `rollback` takes no lock |
 | `make schema` | `dbmate dump` | Dump the schema to `db/scripts/schema.sql` |
-| `make seed` | `psql --file .../seed.sql` | Seed a dev user (`dev@example.com` / `dev-password-123`) with two forms and 48 leads; does nothing if that user already has leads |
+| `make seed` | `psql --file .../seed.sql` | Seed a dev user (`dev@example.com` / `dev-password-123`) with three forms and 48 leads; does nothing if that user already has leads |
 | `make reset` | `dropdb` + `createdb` | Drop and recreate the database |
 | `make dump` / `make restore` | `pg_dump` / `pg_restore` | Dump to or restore from `db/artifacts/$DB_NAME.tar.gz` |

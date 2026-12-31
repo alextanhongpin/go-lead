@@ -27,6 +27,7 @@ type AppForm struct {
 	Submissions int64
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
+	Services    []string
 }
 
 type AppLead struct {
@@ -49,6 +50,7 @@ type AppLead struct {
 	LastContactedAt sql.NullTime
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
+	Service         string
 }
 
 type AppLeadEvent struct {

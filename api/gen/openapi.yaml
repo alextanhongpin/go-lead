@@ -604,6 +604,11 @@ components:
             - event
             - outbound
             - other
+        service:
+          description: What the lead asked for.
+          type: string
+          maxLength: 100
+          example: Website design
         campaign:
           description: Where the lead came from in more detail, such as utm_campaign.
           type: string
@@ -664,6 +669,7 @@ components:
         - website
         - source
         - campaign
+        - service
         - message
         - status
         - value
@@ -725,6 +731,11 @@ components:
             - event
             - outbound
             - other
+        service:
+          description: What the lead asked for.
+          type: string
+          maxLength: 100
+          example: Website design
         campaign:
           description: Where the lead came from in more detail, such as utm_campaign.
           type: string
@@ -838,6 +849,11 @@ components:
             - event
             - outbound
             - other
+        service:
+          description: What the lead asked for.
+          type: string
+          maxLength: 100
+          example: Website design
         campaign:
           description: Where the lead came from in more detail, such as utm_campaign.
           type: string
@@ -1082,6 +1098,14 @@ components:
         updated_at:
           type: string
           format: date-time
+        services:
+          description: What a visitor must choose one from. Empty when the form does not ask.
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            maxLength: 100
+          example: [Website design, Branding]
       required:
         - id
         - slug
@@ -1095,6 +1119,7 @@ components:
         - ask_phone
         - ask_message
         - active
+        - services
         - views
         - submissions
         - created_at
@@ -1137,6 +1162,14 @@ components:
         active:
           description: An inactive form is 404 for visitors.
           type: boolean
+        services:
+          description: What a visitor must choose one from. Leave it out for a form that does not ask. Blanks and repeats are dropped.
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            maxLength: 100
+          example: [Website design, Branding]
       required:
         - name
         - headline
@@ -1173,6 +1206,14 @@ components:
           type: boolean
         ask_message:
           type: boolean
+        services:
+          description: What the visitor must choose one from. Empty when the form does not ask.
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            maxLength: 100
+          example: [Website design, Branding]
       required:
         - headline
         - intro
@@ -1182,6 +1223,7 @@ components:
         - ask_title
         - ask_phone
         - ask_message
+        - services
       type: object
     SubmitFormRequest:
       description: Fields that the form does not ask for are ignored.
@@ -1210,6 +1252,11 @@ components:
           type: string
           maxLength: 5000
           example: We need this by March.
+        service:
+          description: One of the form's services, spelled the same. Required if the form has any.
+          type: string
+          maxLength: 100
+          example: Website design
         campaign:
           type: string
           maxLength: 200

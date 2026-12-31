@@ -200,6 +200,20 @@ func TestFormSubmit(t *testing.T) {
 		is.Equal([]string{"submitted: Sent “Contact”\nCall me"}, events)
 	})
 
+	t.Run("service", func(t *testing.T) {
+		is := assert.New(t)
+		var events []string
+		leads := memoryLeads(nil, &events)
+		forms := contactForm()
+		forms.SubmitActiveFormFunc = func(context.Context, string) (*domain.Form, error) {
+			return &domain.Form{ID: 7, OwnerID: 5, Name: "Requests", Services: []string{"Design"}}, nil
+		}
+		uc := usecase.NewFormUsecase(forms, leads, slug("s"))
+		is.NoError(uc.Submit(t.Context(), "s", usecase.SubmitFormRequest{Email: "ada@northwind.example", Service: "Design"}))
+		is.Equal([]string{"submitted: Sent “Requests”\nService: Design"}, events)
+		is.ErrorIs(uc.Submit(t.Context(), "s", usecase.SubmitFormRequest{Email: "ada@northwind.example"}), domain.ErrInvalidLeadService)
+	})
+
 	t.Run("known email", func(t *testing.T) {
 		is := assert.New(t)
 		stored, events := ada(), []string{}

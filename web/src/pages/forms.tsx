@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Copy, ExternalLink, Plus } from "lucide-react";
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
-import { api, type Form, type FormInput } from "../api/client";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { api, queryString, type Form, type FormInput } from "../api/client";
 import { useForms } from "../data";
 import { FormView } from "../form-view";
 import { plural } from "../lib/format";
@@ -19,14 +19,28 @@ const BLANK: FormInput = {
   ask_phone: false,
   ask_message: true,
   active: true,
+  services: [],
+};
+
+/** Where to start for a page on which people ask for a service. */
+const REQUEST_PAGE: FormInput = {
+  ...BLANK,
+  name: "Service requests",
+  headline: "Tell us what you need",
+  intro: "Pick a service and leave your details.",
+  button_label: "Send request",
+  thanks: "Your request is in. We'll be in touch shortly.",
+  ask_phone: true,
+  services: ["Consultation", "Something else"],
 };
 
 export default function FormsPage() {
   const { id } = useParams();
+  const [params] = useSearchParams();
   const forms = useForms();
   if (forms.error) return <LoadError error={forms.error} retry={() => forms.refetch()} />;
   if (!forms.data) return <p className="loading">Loading…</p>;
-  if (id === "new") return <Editor key="new" />;
+  if (id === "new") return <Editor key="new" start={params.get("type") === "request" ? REQUEST_PAGE : BLANK} />;
   if (id) {
     const form = forms.data.find((f) => String(f.id) === id);
     if (form) return <Editor key={form.id} form={form} />;
@@ -45,13 +59,16 @@ function FormList({ forms }: { forms: Form[] }) {
     <>
       <header className="page-head">
         <h1>Forms</h1>
-        <Link className="button primary" to="/forms/new">
-          <Plus size={18} /> New form
+        <Link className="button" to="/forms/new">
+          <Plus size={18} /> Contact form
+        </Link>
+        <Link className="button primary" to="/forms/new?type=request">
+          <Plus size={18} /> Service request page
         </Link>
       </header>
       {forms.length === 0 && (
         <div className="empty">
-          <p>Make a form, share its link or put it on your website, and every answer becomes a scored lead.</p>
+          <p>Publish a page where people can ask for a service, or a short contact form. Everyone who fills it in becomes a scored lead.</p>
         </div>
       )}
       <ul className="form-list">
@@ -59,7 +76,10 @@ function FormList({ forms }: { forms: Form[] }) {
           <li key={f.id}>
             <Link to={`/forms/${f.id}`} className="who">
               <b>{f.name}</b>
-              <small>{f.active ? "Open" : "Closed"}</small>
+              <small>
+                {f.active ? "Open" : "Closed"}
+                {f.services.length > 0 && `, ${plural(f.services.length, "service")}`}
+              </small>
             </Link>
             <dl>
               <div>
@@ -90,11 +110,11 @@ const ASKS = [
   ["ask_message", "Message"],
 ] as const;
 
-function Editor({ form }: { form?: Form }) {
+function Editor({ form, start = BLANK }: { form?: Form; start?: FormInput }) {
   const [draft, setDraft] = useState<FormInput>(() => {
-    if (!form) return BLANK;
-    const { name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active } = form;
-    return { name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active };
+    if (!form) return start;
+    const { name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, services } = form;
+    return { name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, services };
   });
   const client = useQueryClient();
   const navigate = useNavigate();
@@ -106,7 +126,11 @@ function Editor({ form }: { form?: Form }) {
     onSuccess: async (saved) => {
       await client.invalidateQueries({ queryKey: ["forms"] });
       toast(form ? "Form saved" : "Form published");
-      if (!form) navigate(`/forms/${saved.id}`, { replace: true });
+      if (!form) {
+        navigate(`/forms/${saved.id}`, { replace: true });
+        // The link to share is at the top.
+        window.scrollTo(0, 0);
+      }
     },
   });
   const remove = useMutation({
@@ -147,6 +171,9 @@ function Editor({ form }: { form?: Form }) {
           <Field label="Introduction">
             <textarea id="form-intro" rows={3} maxLength={1000} value={draft.intro} onChange={(e) => set({ intro: e.target.value })} />
           </Field>
+          <Field label="Services to choose from" hint="One per line, up to 20. Leave empty for a plain contact form.">
+            <textarea id="form-services" rows={5} value={draft.services.join("\n")} onChange={(e) => set({ services: e.target.value.split("\n") })} />
+          </Field>
           <fieldset>
             <legend>Ask for name, email and</legend>
             {ASKS.map(([key, label]) => (
@@ -179,7 +206,7 @@ function Editor({ form }: { form?: Form }) {
           </div>
         </form>
         <section className="preview" aria-label="Preview">
-          <FormView form={draft} preview />
+          <FormView form={{ ...draft, services: draft.services.map((s) => s.trim()).filter(Boolean) }} preview />
         </section>
       </div>
     </>
@@ -188,8 +215,9 @@ function Editor({ form }: { form?: Form }) {
 
 function Share({ form }: { form: Form }) {
   const [campaign, setCampaign] = useState("");
+  const [service, setService] = useState("");
   const toast = useToast();
-  const link = `${location.origin}/f/${form.slug}${campaign.trim() ? `?campaign=${encodeURIComponent(campaign.trim())}` : ""}`;
+  const link = `${location.origin}/f/${form.slug}${queryString({ service, campaign: campaign.trim() })}`;
   const embed = `<iframe src="${link}" title="Contact form" width="100%" height="640" style="border:0"></iframe>`;
   const copy = async (text: string, what: string) => {
     try {
@@ -207,6 +235,16 @@ function Share({ form }: { form: Form }) {
       <Field label="Campaign (optional)">
         <input id="share-campaign" placeholder="spring-newsletter" value={campaign} onChange={(e) => setCampaign(e.target.value)} />
       </Field>
+      {form.services.length > 0 && (
+        <Field label="Preselect">
+          <select id="share-service" value={service} onChange={(e) => setService(e.target.value)}>
+            <option value="">No service</option>
+            {form.services.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </Field>
+      )}
       <div className="actions">
         <button type="button" onClick={() => copy(link, "Link")}>
           <Copy size={16} /> Copy link

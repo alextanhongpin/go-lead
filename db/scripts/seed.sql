@@ -3,7 +3,7 @@
 -- Creates one user you can log in as:
 --   email:    dev@example.com
 --   password: dev-password-123
--- (the hash below is bcrypt cost 10 of that password; development only), two
+-- (the hash below is bcrypt cost 10 of that password; development only), three
 -- capture forms and 48 made-up leads. Scores follow domain.ScoreLead.
 do language plpgsql $do$
 declare
@@ -26,6 +26,11 @@ begin
   insert into app.forms (owner_id, slug, name, headline, button_label, thanks, ask_message, views, submissions)
   values (dev_id, 'GUIDEFORMGUIDEFORMGUIDE222', 'Buying guide', 'Get the 2026 buying guide', 'Send me the guide',
     'Check your inbox.', false, 958, 87);
+  insert into app.forms (owner_id, slug, name, headline, intro, button_label, thanks, ask_phone, services, views, submissions)
+  values (dev_id, 'REQUESTFORMREQUESTFORM2222', 'Service requests', 'Tell us what you need',
+    'Pick a service and leave your details. We reply within one working day.', 'Send request',
+    'Your request is in. We will write back within one working day.', true,
+    array['Website design', 'Branding', 'Online shop', 'Search optimisation', 'Hosting and support', 'Something else'], 140, 0);
 
   insert into app.leads (owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, follow_up_on, last_contacted_at, created_at)
   select

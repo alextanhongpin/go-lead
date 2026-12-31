@@ -104,6 +104,43 @@ func TestFormAcceptIgnoresFieldsItDoesNotAsk(t *testing.T) {
 	is.ErrorIs(err, domain.ErrInvalidLeadEmail)
 }
 
+func TestFormAcceptService(t *testing.T) {
+	is := assert.New(t)
+	form := domain.Form{OwnerID: 3, Services: []string{"Design", "Hosting"}}
+	got, err := form.Accept(domain.Lead{Email: "ada@northwind.example", Service: " Design "})
+	is.NoError(err)
+	is.Equal("Design", got.Service)
+	for _, service := range []string{"", "Plumbing"} {
+		_, err = form.Accept(domain.Lead{Email: "ada@northwind.example", Service: service})
+		is.ErrorIs(err, domain.ErrInvalidLeadService)
+	}
+
+	// A form without services does not ask.
+	form.Services = nil
+	got, err = form.Accept(domain.Lead{Email: "ada@northwind.example", Service: "Plumbing"})
+	is.NoError(err)
+	is.Empty(got.Service)
+}
+
+func TestFormNormalizeServices(t *testing.T) {
+	is := assert.New(t)
+	form := domain.Form{Name: "n", Headline: "h", Services: []string{" Design ", "", "design", "Hosting"}}
+	is.NoError(form.Normalize())
+	is.Equal([]string{"Design", "Hosting"}, form.Services)
+
+	form.Services = nil
+	is.NoError(form.Normalize())
+	is.NotNil(form.Services, "the column is NOT NULL")
+
+	form.Services = []string{strings.Repeat("a", 101)}
+	is.ErrorIs(form.Normalize(), domain.ErrInvalidFormServices)
+	form.Services = nil
+	for i := range 21 {
+		form.Services = append(form.Services, strings.Repeat("a", i+1))
+	}
+	is.ErrorIs(form.Normalize(), domain.ErrInvalidFormServices)
+}
+
 func TestSortDueKeyPutsOldestFirst(t *testing.T) {
 	day := func(d int) *time.Time { t := time.Date(2026, 3, d, 0, 0, 0, 0, time.UTC); return &t }
 	older := domain.SortDue.Key(domain.Lead{FollowUpOn: day(1)})

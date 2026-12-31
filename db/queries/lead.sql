@@ -1,13 +1,13 @@
 -- name: CreateLead :one
-INSERT INTO app.leads (owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on)
-VALUES (@owner_id, sqlc.narg(form_id), @name, @email, @company, @title, @phone, @website, @source, @campaign, @message, @status, @value, @score, sqlc.narg(follow_up_on))
+INSERT INTO app.leads (owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, service)
+VALUES (@owner_id, sqlc.narg(form_id), @name, @email, @company, @title, @phone, @website, @source, @campaign, @message, @status, @value, @score, sqlc.narg(follow_up_on), @service)
 RETURNING *;
 
 -- name: ImportLeads :many
 -- One round trip for a whole batch. A row whose email the owner already has, or
 -- that repeats an email within the batch, is skipped.
-INSERT INTO app.leads (owner_id, name, email, company, title, phone, website, source, campaign, message, status, value, score)
-SELECT @owner_id::bigint, r.name, r.email, r.company, r.title, r.phone, r.website, r.source, r.campaign, r.message, 'new', r.value, r.score
+INSERT INTO app.leads (owner_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, service)
+SELECT @owner_id::bigint, r.name, r.email, r.company, r.title, r.phone, r.website, r.source, r.campaign, r.message, 'new', r.value, r.score, r.service
 FROM (
     SELECT
         unnest(@names::text[]) AS name,
@@ -20,7 +20,8 @@ FROM (
         unnest(@campaigns::text[]) AS campaign,
         unnest(@messages::text[]) AS message,
         unnest(@lead_values::bigint[]) AS value,
-        unnest(@scores::int[]) AS score
+        unnest(@scores::int[]) AS score,
+        unnest(@services::text[]) AS service
 ) AS r
 ON CONFLICT (owner_id, lower(email)) WHERE email <> '' DO NOTHING
 RETURNING id;
@@ -45,7 +46,7 @@ WHERE owner_id = @owner_id
     AND (@source::text = '' OR source = @source::text)
     AND (@form_id::bigint = 0 OR form_id = @form_id::bigint)
     AND (sqlc.narg(due_by)::date IS NULL OR (follow_up_on <= sqlc.narg(due_by)::date AND status NOT IN ('won', 'lost')))
-    AND (@pattern::text = '' OR name ILIKE @pattern::text OR email ILIKE @pattern::text OR company ILIKE @pattern::text)
+    AND (@pattern::text = '' OR name ILIKE @pattern::text OR email ILIKE @pattern::text OR company ILIKE @pattern::text OR service ILIKE @pattern::text)
     AND (
         CASE @sort::text WHEN 'score' THEN score WHEN 'due' THEN COALESCE(DATE '2100-01-01' - follow_up_on, 0) ELSE 0 END,
         id
@@ -59,7 +60,7 @@ LIMIT @page_size;
 UPDATE app.leads
 SET name = @name, email = @email, company = @company, title = @title, phone = @phone, website = @website,
     source = @source, campaign = @campaign, message = @message, status = @status, value = @value, score = @score,
-    follow_up_on = sqlc.narg(follow_up_on), last_contacted_at = sqlc.narg(last_contacted_at)
+    follow_up_on = sqlc.narg(follow_up_on), last_contacted_at = sqlc.narg(last_contacted_at), service = @service
 WHERE id = @id AND owner_id = @owner_id
 RETURNING *;
 

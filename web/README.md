@@ -19,6 +19,7 @@ The Leadline frontend, and Go package `web` (`web.go`), which embeds its build (
 
 - [`web.go:Handler`] `func Handler() (http.Handler, error)`: serves the build. A path that is not a file gets `index.html`, because the frontend does its own routing.
 - Pages: `/` (today), `/leads`, `/pipeline`, `/forms`, `/forms/{id}`, `/import`, and the public `/f/{slug}`. `?lead={id}` opens a lead over any page, and the filters of `/leads` are in its URL.
+- `/f/{slug}` asks visitors to pick a service if the form has any; `?service=Branding` selects one at first.
 - `/f/{slug}?campaign=x` (or `utm_campaign`) records where a visitor came from.
 - Shortcuts: `Ctrl/⌘ K` find, `N` new lead, `/` search in Leads, `1`-`5` pages, `Ctrl/⌘ Enter` log an entry.
 

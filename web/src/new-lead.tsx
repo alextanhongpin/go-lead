@@ -45,6 +45,9 @@ export function NewLead({ onClose }: { onClose: () => void }) {
         <Field label="Phone">
           <input id="new-phone" name="phone" type="tel" maxLength={50} />
         </Field>
+        <Field label="Wants">
+          <input id="new-service" name="service" maxLength={100} />
+        </Field>
         <Field label="Estimated value">
           <input id="new-value" name="value" inputMode="numeric" />
         </Field>

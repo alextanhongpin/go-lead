@@ -10,6 +10,6 @@ Connection: close
 Content-Disposition: attachment; filename="leads.csv"
 Content-Type: text/csv; charset=utf-8
 
-name,email,company,title,phone,website,status,score,value,source,campaign,follow_up_on,last_contacted_at,created_at,message
-Ada Park,ada@northwind.example,Northwind,,,,new,55,1200,form,,2026-01-09,,2026-01-02T03:04:05Z,
-"'=HYPERLINK(""evil"")",ada@northwind.example,Northwind,,+65 5550 0142,,new,55,1200,form,,2026-01-09,,2026-01-02T03:04:05Z,'-1+1
+name,email,company,title,phone,website,status,score,value,source,campaign,service,follow_up_on,last_contacted_at,created_at,message
+Ada Park,ada@northwind.example,Northwind,,,,new,55,1200,form,,,2026-01-09,,2026-01-02T03:04:05Z,
+"'=HYPERLINK(""evil"")",ada@northwind.example,Northwind,,+65 5550 0142,,new,55,1200,form,,,2026-01-09,,2026-01-02T03:04:05Z,'-1+1

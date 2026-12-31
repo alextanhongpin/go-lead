@@ -146,14 +146,19 @@ func TestEndToEnd(t *testing.T) {
 	other := signup.Data.Token.AccessToken
 
 	// Only the owner manages a form; anyone can submit it.
-	const newForm = `{"name":"Contact","headline":"Hello","ask_company":true,"ask_title":false,"ask_phone":false,"ask_message":true,"active":true}`
+	const newForm = `{"name":"Contact","headline":"Hello","ask_company":true,"ask_title":false,"ask_phone":false,"ask_message":true,"active":true,"services":["Design"]}`
 	call("POST", "/api/forms", "", newForm, http.StatusUnauthorized, nil)
 	call("POST", "/api/forms", owner, newForm, http.StatusCreated, &created)
 	public := "/api/public/forms/" + created.Data.Slug
 	call("GET", public, "", "", http.StatusOK, nil)
-	call("POST", public+"/submissions", "", `{"name":"Ada","email":"ada@northwind.example","title":"ignored"}`, http.StatusNoContent, nil)
+	call("POST", public+"/submissions", "", `{"name":"Ada","email":"ada@northwind.example","title":"ignored","service":"Design"}`, http.StatusNoContent, nil)
 	// The same person again is the same lead, with a gap filled in.
-	call("POST", public+"/submissions", "", `{"name":"Mallory","email":"ADA@northwind.example","company":"Northwind"}`, http.StatusNoContent, nil)
+	call("POST", public+"/submissions", "", `{"name":"Mallory","email":"ADA@northwind.example","company":"Northwind","service":"Design"}`, http.StatusNoContent, nil)
+	call("POST", public+"/submissions", "", `{"email":"bo@northwind.example","service":"Plumbing"}`, http.StatusBadRequest, nil)
+	call("GET", "/api/leads?q=design", owner, "", http.StatusOK, &leads)
+	if len(leads.Data) != 1 {
+		t.Errorf("search by service: got %+v, want one lead", leads.Data)
+	}
 
 	call("GET", "/api/leads", owner, "", http.StatusOK, &leads)
 	if len(leads.Data) != 1 {

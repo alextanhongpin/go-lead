@@ -44,6 +44,8 @@ Defined in [`errors.go`](./errors.go):
 - [`score.go:ScoreSignals`] The points of all rules add up to 100, and every point can be explained to the user.
 - [`lead.go:Lead.FillBlanks`] Never replaces a value that is already there.
 - [`lead.go:LeadSort.Key`] Must match the sort expression in `db/queries/lead.sql`, or pages repeat or skip leads.
+- [`form.go:Form.Accept`] If the form has services, the answer must be one of them, else `ErrInvalidLeadService`.
+- [`form.go:Form.Normalize`] Drops blank and repeated services (ignoring case); at most 20, each at most 100 characters.
 - [`form.go:Form.Accept`] Ignores answers to questions that the form does not ask.
 - Text limits count runes, not bytes, to match `char_length` in the database; only the password limit counts bytes.
 - [`errors.go:ErrLeadNotFound`, `ErrFormNotFound`] Returned both for a missing row and for another user's, so a response never reveals that it exists. Never 403.

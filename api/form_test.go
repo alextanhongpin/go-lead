@@ -21,7 +21,7 @@ var (
 // contact is john's active form.
 var contact = domain.Form{
 	ID: 1, OwnerID: ownerID, Slug: "slug", Name: "Internal name", Headline: "Hello", ButtonLabel: "Send", Thanks: "Thanks",
-	AskCompany: true, Active: true, Views: 10, Submissions: 2, CreatedAt: at, UpdatedAt: at,
+	Services: []string{"Design"}, AskCompany: true, Active: true, Views: 10, Submissions: 2, CreatedAt: at, UpdatedAt: at,
 }
 
 func formUsecase() *usecasemock.FormUsecase {
