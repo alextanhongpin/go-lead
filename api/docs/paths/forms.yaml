@@ -1,0 +1,38 @@
+---
+get:
+  operationId: listForms
+  summary: List your forms
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: ../components/parameters/limit.yaml
+    - $ref: ../components/parameters/cursor.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/FormListResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Forms
+post:
+  operationId: createForm
+  summary: Create a form
+  security:
+    - bearerAuth: []
+  requestBody:
+    $ref: ../components/requestBodies/SaveFormRequest.yaml
+  responses:
+    '201':
+      $ref: ../components/responses/FormResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Forms

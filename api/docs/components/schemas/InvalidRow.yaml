@@ -1,0 +1,13 @@
+properties:
+  row:
+    description: Zero-based index in the request's `leads`.
+    type: integer
+    format: int64
+  code:
+    type: string
+    example: lead/invalid_email
+  message:
+    type: string
+    example: Email is invalid
+required: [row, code, message]
+type: object

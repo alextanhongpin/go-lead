@@ -1,0 +1,22 @@
+Created 2026-12-31 06:02:50
+-- Request.http --
+PATCH /leads/1 HTTP/1.1
+Host: example.com
+Authorization: Bearer [REDACTED]
+Content-Length: 21
+Content-Type: application/json
+
+{
+  "status": "won"
+}
+-- Response.http --
+HTTP/1.1 404 Not Found
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": {
+    "code": "lead/not_found",
+    "message": "Lead not found"
+  }
+}

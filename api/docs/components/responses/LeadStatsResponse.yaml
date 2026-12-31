@@ -1,0 +1,11 @@
+---
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        data:
+          $ref: ../schemas/LeadStats.yaml
+      required:
+        - data
+description: LeadStats

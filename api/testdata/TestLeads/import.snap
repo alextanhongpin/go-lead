@@ -1,0 +1,36 @@
+Created 2026-12-31 06:02:50
+-- Request.http --
+POST /leads/import HTTP/1.1
+Host: example.com
+Authorization: Bearer [REDACTED]
+Content-Length: 84
+Content-Type: application/json
+
+{
+  "leads": [
+    {
+      "name": "A"
+    },
+    {
+      "email": "bad"
+    }
+  ]
+}
+-- Response.http --
+HTTP/1.1 200 OK
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "created": 1,
+    "duplicates": 0,
+    "invalid": [
+      {
+        "row": 1,
+        "code": "lead/invalid_email",
+        "message": "Email is invalid"
+      }
+    ]
+  }
+}

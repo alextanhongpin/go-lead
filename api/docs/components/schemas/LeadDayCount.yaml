@@ -1,0 +1,10 @@
+properties:
+  day:
+    description: YYYY-MM-DD
+    type: string
+    example: '2026-03-14'
+  leads:
+    type: integer
+    format: int64
+required: [day, leads]
+type: object

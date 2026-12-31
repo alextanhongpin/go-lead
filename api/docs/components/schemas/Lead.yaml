@@ -1,0 +1,84 @@
+description: A person who may become a customer. Visible only to its owner.
+properties:
+  id:
+    type: integer
+    format: int64
+    example: 1
+  form_id:
+    description: The capture form the lead came through. 0 when there is none.
+    type: integer
+    format: int64
+    example: 0
+  name:
+    type: string
+    maxLength: 200
+    example: Ada Park
+  email:
+    description: Unique per user, ignoring case. May be empty.
+    type: string
+    maxLength: 320
+    example: ada@northwind.example
+  company:
+    type: string
+    maxLength: 200
+    example: Northwind
+  title:
+    type: string
+    maxLength: 200
+    example: Head of Operations
+  phone:
+    type: string
+    maxLength: 50
+    example: "+65 5550 0142"
+  website:
+    type: string
+    maxLength: 500
+    example: https://northwind.example
+  source:
+    type: string
+    enum: [form, import, referral, event, outbound, other]
+  campaign:
+    description: Where the lead came from in more detail, such as utm_campaign.
+    type: string
+    maxLength: 200
+    example: spring-webinar
+  message:
+    type: string
+    maxLength: 5000
+    example: We need this by March.
+  status:
+    type: string
+    enum: [new, contacted, qualified, proposal, won, lost]
+  value:
+    description: Estimated deal value in whole currency units.
+    type: integer
+    format: int64
+    minimum: 0
+    maximum: 1000000000000
+    example: 12000
+  score:
+    description: From 0 to 100. Each rule that adds to it is listed in `signals`.
+    type: integer
+    format: int32
+    example: 75
+  signals:
+    description: How the score came about. Only present on a single lead, not in lists.
+    type: array
+    items:
+      $ref: ScoreSignal.yaml
+  follow_up_on:
+    description: Date to get back to the lead, as YYYY-MM-DD, or empty.
+    type: string
+    example: '2026-03-14'
+  last_contacted_at:
+    description: When a call, email or meeting was last logged. Absent if never.
+    type: string
+    format: date-time
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time
+required: [id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, created_at, updated_at]
+type: object

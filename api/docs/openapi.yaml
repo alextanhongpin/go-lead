@@ -1,0 +1,46 @@
+openapi: 3.0.0
+info:
+  contact:
+    email: support@mail.com
+    name: Support
+  description: Capture, score and follow up on sales leads.
+  license:
+    name: MIT
+    url: https://opensource.org/license/mit/
+  title: Leadline API
+  version: 1.0.0
+servers:
+  - url: /api
+paths:
+  /auth/signup:
+    $ref: paths/auth_signup.yaml
+  /auth/login:
+    $ref: paths/auth_login.yaml
+  /me:
+    $ref: paths/me.yaml
+  /leads:
+    $ref: paths/leads.yaml
+  /leads/import:
+    $ref: paths/leads_import.yaml
+  /leads/export:
+    $ref: paths/leads_export.yaml
+  /leads/{id}:
+    $ref: paths/lead.yaml
+  /leads/{id}/events:
+    $ref: paths/lead_events.yaml
+  /stats:
+    $ref: paths/stats.yaml
+  /forms:
+    $ref: paths/forms.yaml
+  /forms/{id}:
+    $ref: paths/form.yaml
+  /public/forms/{slug}:
+    $ref: paths/public_form.yaml
+  /public/forms/{slug}/submissions:
+    $ref: paths/public_submissions.yaml
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

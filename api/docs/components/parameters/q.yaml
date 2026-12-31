@@ -1,0 +1,5 @@
+in: query
+name: q
+schema:
+  type: string
+description: Matches part of the name, email or company, ignoring case.

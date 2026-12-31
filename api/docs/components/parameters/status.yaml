@@ -1,0 +1,6 @@
+in: query
+name: status
+schema:
+  type: string
+  enum: [new, contacted, qualified, proposal, won, lost]
+description: Only leads in this stage.

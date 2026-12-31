@@ -1,0 +1,6 @@
+---
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/LeadEventList.yaml
+description: A page of events

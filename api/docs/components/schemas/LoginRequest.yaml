@@ -1,0 +1,14 @@
+properties:
+  email:
+    description: Matched case-insensitively.
+    type: string
+    example: john@mail.com
+  password:
+    format: password
+    type: string
+    writeOnly: true
+    example: s3cr3t-pass
+required:
+  - email
+  - password
+type: object

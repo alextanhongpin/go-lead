@@ -1,0 +1,6 @@
+in: query
+name: source
+schema:
+  type: string
+  enum: [form, import, referral, event, outbound, other]
+description: Only leads from this source.

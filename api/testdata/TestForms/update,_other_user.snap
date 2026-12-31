@@ -1,0 +1,28 @@
+Created 2026-12-31 06:02:50
+-- Request.http --
+PUT /forms/1 HTTP/1.1
+Host: example.com
+Authorization: Bearer [REDACTED]
+Content-Length: 147
+Content-Type: application/json
+
+{
+  "name": "New",
+  "headline": "Hi",
+  "ask_company": true,
+  "ask_title": false,
+  "ask_phone": false,
+  "ask_message": true,
+  "active": true
+}
+-- Response.http --
+HTTP/1.1 404 Not Found
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": {
+    "code": "form/not_found",
+    "message": "Form not found"
+  }
+}

@@ -1,0 +1,46 @@
+---
+parameters:
+  - $ref: ../components/parameters/path_id.yaml
+get:
+  operationId: listLeadEvents
+  summary: List a lead's timeline
+  description: Newest first.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: ../components/parameters/limit.yaml
+    - $ref: ../components/parameters/cursor.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/LeadEventListResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    '404':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Leads
+post:
+  operationId: createLeadEvent
+  summary: Log a note, call, email or meeting
+  description: A call, email or meeting also sets last_contacted_at and moves a new lead to contacted.
+  security:
+    - bearerAuth: []
+  requestBody:
+    $ref: ../components/requestBodies/CreateLeadEventRequest.yaml
+  responses:
+    '201':
+      $ref: ../components/responses/LeadEventResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    '404':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Leads

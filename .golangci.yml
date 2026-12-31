@@ -1,0 +1,245 @@
+# golangci-lint v2 configuration. See https://golangci-lint.run/usage/configuration/
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - depguard
+    - errcheck
+    - govet
+    - ineffassign
+    - misspell
+    - staticcheck
+    - unused
+  settings:
+    depguard:
+      # The layer rules described in README.md.
+      # `make lint-rules` proves that every rule fires; add a case there when you
+      # change one. Things that fail silently:
+      # - Rules hold the full module path. After renaming the module, replace it
+      #   here too.
+      # - Globs match absolute paths. `${base-path}/x/**.go` covers x and everything
+      #   below it; `x/**/*.go` skips the files directly in x.
+      # - Never list a package and its parent in the same `deny`: only the nearest
+      #   entry is tested. Deny the module once and make exceptions in `allow`.
+      # A trailing `$` is an exact match; without it an entry is a prefix.
+      # strict: only `allow` is allowed. lax: everything is, except `deny` minus `allow`.
+      rules:
+        # Separate from the strict rules below: golangci-lint versions disagree on
+        # whether a strict rule's `deny` can take a package out of $gostd.
+        core-stdlib:
+          list-mode: lax
+          files:
+            - "${base-path}/domain/**.go"
+            - "${base-path}/usecase/**.go"
+            - "!$test"
+          deny:
+            - pkg: database/sql
+              desc: "domain and usecase must not know about SQL: declare a port in usecase and implement it in db/storage."
+            - pkg: net/http
+              desc: "domain and usecase must not know about HTTP: that belongs in api, or in adapter behind a usecase port."
+
+        # Closed list: a new library in domain needs a line here.
+        domain:
+          list-mode: strict
+          files:
+            - "${base-path}/domain/**.go"
+            - "!$test"
+          allow:
+            - $gostd
+            - github.com/alextanhongpin/errors/cause$
+            - github.com/alextanhongpin/errors/codes$
+          deny:
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "domain is the innermost layer and imports no other package of this module."
+
+        domain-test:
+          list-mode: lax
+          files:
+            - "${base-path}/domain/**_test.go"
+          allow:
+            - github.com/alextanhongpin/go-lead/domain$
+          deny:
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "domain tests must not depend on other layers."
+
+        # Closed list: infrastructure libraries (bcrypt, SMTP, Stripe, ...) go in adapter,
+        # behind a port declared in usecase.
+        usecase:
+          list-mode: strict
+          files:
+            - "${base-path}/usecase/**.go"
+            - "!$test"
+            - "!${base-path}/usecase/usecasemock/**"
+          allow:
+            - $gostd
+            - github.com/alextanhongpin/go-lead/domain$
+            - github.com/alextanhongpin/go-lead/internal/
+          deny:
+            - pkg: github.com/alextanhongpin/errors/cause
+              desc: "Declare entity errors in domain/errors.go."
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "usecase may import only domain and internal: declare a port here and wire it in cmd/app."
+
+        # Tests may use the mocks and the real hasher and token issuer.
+        usecase-test:
+          list-mode: lax
+          files:
+            - "${base-path}/usecase/**_test.go"
+          allow:
+            - github.com/alextanhongpin/go-lead/domain$
+            - github.com/alextanhongpin/go-lead/internal/
+            - github.com/alextanhongpin/go-lead/usecase$
+            - github.com/alextanhongpin/go-lead/usecase/usecasemock$
+            - github.com/alextanhongpin/go-lead/adapter
+          deny:
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "usecase tests must not use api or db: use usecasemock."
+
+        usecasemock:
+          list-mode: lax
+          files:
+            - "${base-path}/usecase/usecasemock/**.go"
+          allow:
+            - github.com/alextanhongpin/go-lead/domain$
+            - github.com/alextanhongpin/go-lead/usecase$
+          deny:
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "usecasemock may import only domain and usecase."
+
+        storage:
+          list-mode: lax
+          files:
+            - "${base-path}/db/storage/**.go"
+            - "!$test"
+          allow:
+            - github.com/alextanhongpin/go-lead/domain$
+            - github.com/alextanhongpin/go-lead/db/postgres$
+            - github.com/alextanhongpin/go-lead/internal/
+          deny:
+            - pkg: net/http
+              desc: "db/storage must not know about HTTP."
+            - pkg: github.com/alextanhongpin/errors/cause
+              desc: "Declare entity errors in domain/errors.go."
+            - pkg: github.com/alextanhongpin/dbtx/testing
+              desc: "Test helper: use it only in _test.go files."
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "db/storage may import only domain, db/postgres and internal: return domain types and let usecase orchestrate."
+
+        # Tests may run the migrations and drive a usecase (external storage_test package).
+        storage-test:
+          list-mode: lax
+          files:
+            - "${base-path}/db/storage/**_test.go"
+          deny:
+            - pkg: github.com/alextanhongpin/go-lead/api
+              desc: "Storage tests must not go through HTTP."
+            - pkg: github.com/alextanhongpin/go-lead/cmd
+              desc: "Storage tests must not depend on a command."
+
+        # Package db, the migration runner.
+        migrations:
+          list-mode: lax
+          files:
+            - "${base-path}/db/**.go"
+            - "!${base-path}/db/storage/**"
+            - "!${base-path}/db/postgres/**"
+          deny:
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "Package db only runs migrations and imports no other package of this module."
+
+        # Any third-party library is fine here.
+        adapter:
+          list-mode: lax
+          files:
+            - "${base-path}/adapter/**.go"
+          allow:
+            - github.com/alextanhongpin/go-lead/domain$
+            - github.com/alextanhongpin/go-lead/adapter
+            - github.com/alextanhongpin/go-lead/internal/
+          deny:
+            - pkg: github.com/alextanhongpin/errors/cause
+              desc: "Declare entity errors in domain/errors.go."
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "adapter may import only domain, internal and sibling adapters: ports use domain types."
+
+        # To render with an adapter, allow that one package (for example adapter/pdf$).
+        api:
+          list-mode: lax
+          files:
+            - "${base-path}/api/**.go"
+            - "!$test"
+            - "!${base-path}/api/gen/**"
+          allow:
+            - github.com/alextanhongpin/go-lead/domain$
+            - github.com/alextanhongpin/go-lead/usecase$
+            - github.com/alextanhongpin/go-lead/api/gen/apiclientmodel$
+            - github.com/alextanhongpin/go-lead/internal/
+          deny:
+            - pkg: database/sql
+              desc: "api must not know about SQL: call a usecase."
+            - pkg: github.com/alextanhongpin/dbtx
+              desc: "api must not open transactions: call a usecase."
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "api may import only usecase, domain, internal and apiclientmodel: call a usecase, and wire implementations in cmd/app."
+
+        # Tests may use usecasemock, the generated client and the real token issuer.
+        api-test:
+          list-mode: lax
+          files:
+            - "${base-path}/api/**_test.go"
+          deny:
+            - pkg: github.com/alextanhongpin/go-lead/db
+              desc: "api tests must not use the database: use usecasemock."
+            - pkg: github.com/alextanhongpin/go-lead/cmd
+              desc: "api tests must not depend on a command."
+
+        # The embedded frontend. It talks to the API over HTTP only.
+        web:
+          list-mode: lax
+          files:
+            - "${base-path}/web/**.go"
+          allow:
+            - github.com/alextanhongpin/go-lead/web$
+          deny:
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "web only serves the built frontend and imports no other package of this module."
+
+        # Service binaries wire everything, so they may import every implementation.
+        cmd:
+          list-mode: lax
+          files:
+            - "${base-path}/cmd/**.go"
+            - "!${base-path}/cmd/bundle/**"
+          deny:
+            - pkg: github.com/alextanhongpin/go-lead/api/gen
+              desc: "Only api may use the generated API models."
+            - pkg: github.com/alextanhongpin/go-lead/usecase/usecasemock
+              desc: "Mocks are for tests in usecase and api."
+
+        # make openapi deletes api/gen before it runs this command.
+        bundle:
+          list-mode: lax
+          files:
+            - "${base-path}/cmd/bundle/**.go"
+          deny:
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "cmd/bundle generates api/gen, so it must build without the rest of the module."
+
+        # Applies as soon as the first internal package exists.
+        internal:
+          list-mode: lax
+          files:
+            - "${base-path}/internal/**.go"
+          allow:
+            - github.com/alextanhongpin/go-lead/internal/
+          deny:
+            - pkg: github.com/alextanhongpin/go-lead
+              desc: "internal holds domain-free helpers and imports no layer."
+  exclusions:
+    # Skip files carrying a "Code generated ... DO NOT EDIT." header.
+    generated: lax
+    # Generated by `make generate` (sqlc and cmd/bundle).
+    paths:
+      - ^db/postgres/
+      - ^api/gen/

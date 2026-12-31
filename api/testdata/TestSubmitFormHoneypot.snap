@@ -1,0 +1,15 @@
+Created 2026-12-31 06:02:50
+-- Request.http --
+POST /public/forms/slug/submissions HTTP/1.1
+Host: example.com
+Content-Length: 42
+Content-Type: application/json
+
+{
+  "email": "a@b.example",
+  "fax": "1"
+}
+-- Response.http --
+HTTP/1.1 204 No Content
+Connection: close
+

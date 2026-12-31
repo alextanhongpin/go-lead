@@ -1,0 +1,26 @@
+properties:
+  statuses:
+    description: Every pipeline stage, in order.
+    type: array
+    items:
+      $ref: LeadStatusCount.yaml
+  sources:
+    description: Sources that have leads, largest first.
+    type: array
+    items:
+      $ref: LeadSourceCount.yaml
+  days:
+    description: New leads on each of the last 30 calendar days, oldest first.
+    type: array
+    items:
+      $ref: LeadDayCount.yaml
+  due:
+    description: Open leads whose follow-up date is today or earlier.
+    type: integer
+    format: int64
+  overdue:
+    description: The part of `due` that is before today.
+    type: integer
+    format: int64
+required: [statuses, sources, days, due, overdue]
+type: object

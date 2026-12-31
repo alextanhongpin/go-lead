@@ -1,0 +1,10 @@
+properties:
+  data:
+    type: array
+    items:
+      $ref: Lead.yaml
+  next_cursor:
+    description: Pass as `cursor` to fetch the next page. Empty when there are no more leads.
+    type: string
+required: [data, next_cursor]
+type: object

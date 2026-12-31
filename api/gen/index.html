@@ -1,0 +1,2176 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leadline API</title>
+</head>
+<body>
+  <div id="redoc"></div>
+  <script src="https://cdn.jsdelivr.net/npm/redoc@2.5.0/bundles/redoc.standalone.js"></script>
+  <script>Redoc.init({
+  "openapi": "3.0.0",
+  "info": {
+    "contact": {
+      "email": "support@mail.com",
+      "name": "Support"
+    },
+    "description": "Capture, score and follow up on sales leads.",
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/license/mit/"
+    },
+    "title": "Leadline API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "paths": {
+    "/auth/signup": {
+      "post": {
+        "operationId": "signup",
+        "summary": "Create an account",
+        "description": "Creates a user and returns it with a bearer token, so the caller is signed in.",
+        "security": [],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CreateUserRequest"
+        },
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "201": {
+            "$ref": "#/components/responses/SignupResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "Exchange credentials for a bearer token",
+        "description": "Every credential failure, an unknown email or a wrong password, returns 401 with the\ncode `auth/invalid_credentials`.\n",
+        "security": [],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/LoginRequest"
+        },
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "$ref": "#/components/responses/TokenResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/me": {
+      "summary": "The authenticated user",
+      "description": "Operations on the user identified by the bearer token's `sub` claim.",
+      "get": {
+        "operationId": "getMe",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "$ref": "#/components/responses/UserResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          }
+        },
+        "tags": [
+          "Me"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteMe",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "204": {
+            "description": "Account deleted successfully"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          }
+        },
+        "tags": [
+          "Me"
+        ]
+      }
+    },
+    "/leads": {
+      "get": {
+        "operationId": "listLeads",
+        "summary": "List your leads",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/status"
+          },
+          {
+            "$ref": "#/components/parameters/source"
+          },
+          {
+            "$ref": "#/components/parameters/form_id"
+          },
+          {
+            "$ref": "#/components/parameters/due_by"
+          },
+          {
+            "$ref": "#/components/parameters/sort"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/cursor"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "$ref": "#/components/responses/LeadListResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          }
+        },
+        "tags": [
+          "Leads"
+        ]
+      },
+      "post": {
+        "operationId": "createLead",
+        "summary": "Add a lead",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CreateLeadRequest"
+        },
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "201": {
+            "$ref": "#/components/responses/LeadResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Leads"
+        ]
+      }
+    },
+    "/leads/import": {
+      "post": {
+        "operationId": "importLeads",
+        "summary": "Add up to 1000 leads at once",
+        "description": "Bad rows and duplicate emails are skipped and reported; the rest are created.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/ImportLeadsRequest"
+        },
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "$ref": "#/components/responses/ImportResultResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          }
+        },
+        "tags": [
+          "Leads"
+        ]
+      }
+    },
+    "/leads/export": {
+      "get": {
+        "operationId": "exportLeads",
+        "summary": "Download leads as CSV",
+        "description": "Takes the same filters as the list.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/status"
+          },
+          {
+            "$ref": "#/components/parameters/source"
+          },
+          {
+            "$ref": "#/components/parameters/form_id"
+          },
+          {
+            "$ref": "#/components/parameters/due_by"
+          },
+          {
+            "$ref": "#/components/parameters/sort"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "description": "CSV with a header row",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          }
+        },
+        "tags": [
+          "Leads"
+        ]
+      }
+    },
+    "/leads/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/path_id"
+        }
+      ],
+      "get": {
+        "operationId": "getLead",
+        "summary": "Get a lead",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "$ref": "#/components/responses/LeadResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Leads"
+        ]
+      },
+      "patch": {
+        "operationId": "updateLead",
+        "summary": "Change some fields of a lead",
+        "description": "A change of status is recorded on the timeline.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/UpdateLeadRequest"
+        },
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "$ref": "#/components/responses/LeadResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Leads"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteLead",
+        "summary": "Delete a lead and its timeline",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Leads"
+        ]
+      }
+    },
+    "/leads/{id}/events": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/path_id"
+        }
+      ],
+      "get": {
+        "operationId": "listLeadEvents",
+        "summary": "List a lead's timeline",
+        "description": "Newest first.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/cursor"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "$ref": "#/components/responses/LeadEventListResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Leads"
+        ]
+      },
+      "post": {
+        "operationId": "createLeadEvent",
+        "summary": "Log a note, call, email or meeting",
+        "description": "A call, email or meeting also sets last_contacted_at and moves a new lead to contacted.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/CreateLeadEventRequest"
+        },
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "201": {
+            "$ref": "#/components/responses/LeadEventResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Leads"
+        ]
+      }
+    },
+    "/stats": {
+      "get": {
+        "operationId": "getStats",
+        "summary": "Summarise your pipeline",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/tz"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "$ref": "#/components/responses/LeadStatsResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          }
+        },
+        "tags": [
+          "Leads"
+        ]
+      }
+    },
+    "/forms": {
+      "get": {
+        "operationId": "listForms",
+        "summary": "List your forms",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/cursor"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "$ref": "#/components/responses/FormListResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          }
+        },
+        "tags": [
+          "Forms"
+        ]
+      },
+      "post": {
+        "operationId": "createForm",
+        "summary": "Create a form",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/SaveFormRequest"
+        },
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "201": {
+            "$ref": "#/components/responses/FormResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          }
+        },
+        "tags": [
+          "Forms"
+        ]
+      }
+    },
+    "/forms/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/path_id"
+        }
+      ],
+      "put": {
+        "operationId": "updateForm",
+        "summary": "Replace a form's content",
+        "description": "The public link stays the same.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/SaveFormRequest"
+        },
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "$ref": "#/components/responses/FormResponse"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Forms"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteForm",
+        "summary": "Delete a form",
+        "description": "Leads that came through it stay.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Forms"
+        ]
+      }
+    },
+    "/public/forms/{slug}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/path_slug"
+        }
+      ],
+      "get": {
+        "operationId": "viewForm",
+        "summary": "Get an active form",
+        "description": "Counts one view.",
+        "security": [],
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "200": {
+            "$ref": "#/components/responses/PublicFormResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/public/forms/{slug}/submissions": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/path_slug"
+        }
+      ],
+      "post": {
+        "operationId": "submitForm",
+        "summary": "Submit an active form",
+        "description": "The response is the same whether or not the email was already a lead.",
+        "security": [],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/SubmitFormRequest"
+        },
+        "responses": {
+          "default": {
+            "description": ""
+          },
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "$ref": "#/components/responses/ErrorResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/ErrorResponse"
+          }
+        },
+        "tags": [
+          "Public"
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "CreateUserRequest": {
+        "properties": {
+          "username": {
+            "description": "Leading and trailing whitespace is trimmed before the length is checked.",
+            "minLength": 1,
+            "maxLength": 32,
+            "type": "string",
+            "example": "john"
+          },
+          "email": {
+            "format": "email",
+            "type": "string",
+            "example": "john@mail.com"
+          },
+          "password": {
+            "description": "Stored as a bcrypt hash and never returned. At most 72 bytes, bcrypt's input limit.",
+            "format": "password",
+            "minLength": 8,
+            "maxLength": 72,
+            "type": "string",
+            "writeOnly": true,
+            "example": "s3cr3t-pass"
+          }
+        },
+        "required": [
+          "username",
+          "email",
+          "password"
+        ],
+        "type": "object"
+      },
+      "SignupResult": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "token": {
+            "$ref": "#/components/schemas/Token"
+          }
+        },
+        "required": [
+          "user",
+          "token"
+        ],
+        "type": "object"
+      },
+      "User": {
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer",
+            "example": 1
+          },
+          "username": {
+            "type": "string",
+            "example": "john"
+          },
+          "email": {
+            "format": "email",
+            "type": "string",
+            "example": "john@mail.com"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "email",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "Token": {
+        "properties": {
+          "access_token": {
+            "description": "HS256 JWT. `sub` is the user id; `iss`, `iat`, `nbf` and `exp` are always set. Send it as\n`Authorization: Bearer \u003caccess_token\u003e`.\n",
+            "type": "string"
+          },
+          "token_type": {
+            "description": "Always `Bearer`.",
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expires_in": {
+            "description": "Seconds until the token expires.",
+            "type": "integer",
+            "format": "int64",
+            "example": 900
+          }
+        },
+        "required": [
+          "access_token",
+          "token_type",
+          "expires_in"
+        ],
+        "type": "object"
+      },
+      "Error": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "body": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "query": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "path": {
+            "additionalProperties": {},
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "LoginRequest": {
+        "properties": {
+          "email": {
+            "description": "Matched case-insensitively.",
+            "type": "string",
+            "example": "john@mail.com"
+          },
+          "password": {
+            "format": "password",
+            "type": "string",
+            "writeOnly": true,
+            "example": "s3cr3t-pass"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object"
+      },
+      "LeadList": {
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Lead"
+            }
+          },
+          "next_cursor": {
+            "description": "Pass as `cursor` to fetch the next page. Empty when there are no more leads.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "type": "object"
+      },
+      "Lead": {
+        "description": "A person who may become a customer. Visible only to its owner.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "form_id": {
+            "description": "The capture form the lead came through. 0 when there is none.",
+            "type": "integer",
+            "format": "int64",
+            "example": 0
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Ada Park"
+          },
+          "email": {
+            "description": "Unique per user, ignoring case. May be empty.",
+            "type": "string",
+            "maxLength": 320,
+            "example": "ada@northwind.example"
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Northwind"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Head of Operations"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "+65 5550 0142"
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "https://northwind.example"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "form",
+              "import",
+              "referral",
+              "event",
+              "outbound",
+              "other"
+            ]
+          },
+          "campaign": {
+            "description": "Where the lead came from in more detail, such as utm_campaign.",
+            "type": "string",
+            "maxLength": 200,
+            "example": "spring-webinar"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 5000,
+            "example": "We need this by March."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "contacted",
+              "qualified",
+              "proposal",
+              "won",
+              "lost"
+            ]
+          },
+          "value": {
+            "description": "Estimated deal value in whole currency units.",
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1000000000000,
+            "example": 12000
+          },
+          "score": {
+            "description": "From 0 to 100. Each rule that adds to it is listed in `signals`.",
+            "type": "integer",
+            "format": "int32",
+            "example": 75
+          },
+          "signals": {
+            "description": "How the score came about. Only present on a single lead, not in lists.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScoreSignal"
+            }
+          },
+          "follow_up_on": {
+            "description": "Date to get back to the lead, as YYYY-MM-DD, or empty.",
+            "type": "string",
+            "example": "2026-03-14"
+          },
+          "last_contacted_at": {
+            "description": "When a call, email or meeting was last logged. Absent if never.",
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "form_id",
+          "name",
+          "email",
+          "company",
+          "title",
+          "phone",
+          "website",
+          "source",
+          "campaign",
+          "message",
+          "status",
+          "value",
+          "score",
+          "follow_up_on",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "ScoreSignal": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "Work email address"
+          },
+          "points": {
+            "type": "integer",
+            "format": "int32",
+            "example": 25
+          },
+          "met": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label",
+          "points",
+          "met"
+        ],
+        "type": "object"
+      },
+      "CreateLeadRequest": {
+        "description": "A name or an email is required.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Ada Park"
+          },
+          "email": {
+            "description": "Unique per user, ignoring case. May be empty.",
+            "type": "string",
+            "maxLength": 320,
+            "example": "ada@northwind.example"
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Northwind"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Head of Operations"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "+65 5550 0142"
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "https://northwind.example"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "form",
+              "import",
+              "referral",
+              "event",
+              "outbound",
+              "other"
+            ]
+          },
+          "campaign": {
+            "description": "Where the lead came from in more detail, such as utm_campaign.",
+            "type": "string",
+            "maxLength": 200,
+            "example": "spring-webinar"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 5000,
+            "example": "We need this by March."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "contacted",
+              "qualified",
+              "proposal",
+              "won",
+              "lost"
+            ]
+          },
+          "value": {
+            "description": "Estimated deal value in whole currency units.",
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1000000000000,
+            "example": 12000
+          },
+          "follow_up_on": {
+            "description": "Date to get back to the lead, as YYYY-MM-DD.",
+            "type": "string",
+            "example": "2026-03-14"
+          }
+        },
+        "type": "object"
+      },
+      "ImportLeadsRequest": {
+        "properties": {
+          "leads": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/CreateLeadRequest"
+            }
+          }
+        },
+        "required": [
+          "leads"
+        ],
+        "type": "object"
+      },
+      "ImportResult": {
+        "properties": {
+          "created": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "duplicates": {
+            "description": "Rows skipped because their email is already a lead, or repeats in the import.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "invalid": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvalidRow"
+            }
+          }
+        },
+        "required": [
+          "created",
+          "duplicates",
+          "invalid"
+        ],
+        "type": "object"
+      },
+      "InvalidRow": {
+        "properties": {
+          "row": {
+            "description": "Zero-based index in the request's `leads`.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "code": {
+            "type": "string",
+            "example": "lead/invalid_email"
+          },
+          "message": {
+            "type": "string",
+            "example": "Email is invalid"
+          }
+        },
+        "required": [
+          "row",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "UpdateLeadRequest": {
+        "description": "Only the fields that are present change.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Ada Park"
+          },
+          "email": {
+            "description": "Unique per user, ignoring case. May be empty.",
+            "type": "string",
+            "maxLength": 320,
+            "example": "ada@northwind.example"
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Northwind"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Head of Operations"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "+65 5550 0142"
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "https://northwind.example"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "form",
+              "import",
+              "referral",
+              "event",
+              "outbound",
+              "other"
+            ]
+          },
+          "campaign": {
+            "description": "Where the lead came from in more detail, such as utm_campaign.",
+            "type": "string",
+            "maxLength": 200,
+            "example": "spring-webinar"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 5000,
+            "example": "We need this by March."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "contacted",
+              "qualified",
+              "proposal",
+              "won",
+              "lost"
+            ]
+          },
+          "value": {
+            "description": "Estimated deal value in whole currency units.",
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1000000000000,
+            "example": 12000
+          },
+          "follow_up_on": {
+            "description": "Date to get back to the lead, as YYYY-MM-DD. An empty string clears it.",
+            "type": "string",
+            "example": "2026-03-14"
+          }
+        },
+        "type": "object"
+      },
+      "LeadEventList": {
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadEvent"
+            }
+          },
+          "next_cursor": {
+            "description": "Pass as `cursor` to fetch the next page. Empty when there are no more events.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "type": "object"
+      },
+      "LeadEvent": {
+        "description": "One entry of a lead's timeline.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "created",
+              "submitted",
+              "status",
+              "note",
+              "call",
+              "email",
+              "meeting"
+            ]
+          },
+          "body": {
+            "type": "string",
+            "example": "Left a voicemail"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "body",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "CreateLeadEventRequest": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "note",
+              "call",
+              "email",
+              "meeting"
+            ]
+          },
+          "body": {
+            "description": "Required for a note.",
+            "type": "string",
+            "maxLength": 5000,
+            "example": "Left a voicemail"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "LeadStats": {
+        "properties": {
+          "statuses": {
+            "description": "Every pipeline stage, in order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadStatusCount"
+            }
+          },
+          "sources": {
+            "description": "Sources that have leads, largest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadSourceCount"
+            }
+          },
+          "days": {
+            "description": "New leads on each of the last 30 calendar days, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadDayCount"
+            }
+          },
+          "due": {
+            "description": "Open leads whose follow-up date is today or earlier.",
+            "type": "integer",
+            "format": "int64"
+          },
+          "overdue": {
+            "description": "The part of `due` that is before today.",
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "statuses",
+          "sources",
+          "days",
+          "due",
+          "overdue"
+        ],
+        "type": "object"
+      },
+      "LeadStatusCount": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "new",
+              "contacted",
+              "qualified",
+              "proposal",
+              "won",
+              "lost"
+            ]
+          },
+          "leads": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "value": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "status",
+          "leads",
+          "value"
+        ],
+        "type": "object"
+      },
+      "LeadSourceCount": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "form",
+              "import",
+              "referral",
+              "event",
+              "outbound",
+              "other"
+            ]
+          },
+          "leads": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "won": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "source",
+          "leads",
+          "won"
+        ],
+        "type": "object"
+      },
+      "LeadDayCount": {
+        "properties": {
+          "day": {
+            "description": "YYYY-MM-DD",
+            "type": "string",
+            "example": "2026-03-14"
+          },
+          "leads": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "day",
+          "leads"
+        ],
+        "type": "object"
+      },
+      "FormList": {
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Form"
+            }
+          },
+          "next_cursor": {
+            "description": "Pass as `cursor` to fetch the next page. Empty when there are no more forms.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "type": "object"
+      },
+      "Form": {
+        "description": "A public capture form. Its page is /f/{slug}.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "description": "Internal name; visitors do not see it.",
+            "type": "string",
+            "maxLength": 100,
+            "example": "Website contact"
+          },
+          "headline": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Let's talk"
+          },
+          "intro": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Tell us what you need."
+          },
+          "button_label": {
+            "description": "Defaults to \"Send\" when empty.",
+            "type": "string",
+            "maxLength": 40,
+            "example": "Send"
+          },
+          "thanks": {
+            "description": "Shown after submitting. A default is used when empty.",
+            "type": "string",
+            "maxLength": 500,
+            "example": "Thanks. We'll be in touch shortly."
+          },
+          "ask_company": {
+            "type": "boolean"
+          },
+          "ask_title": {
+            "type": "boolean"
+          },
+          "ask_phone": {
+            "type": "boolean"
+          },
+          "ask_message": {
+            "type": "boolean"
+          },
+          "active": {
+            "description": "An inactive form is 404 for visitors.",
+            "type": "boolean"
+          },
+          "views": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "submissions": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "headline",
+          "intro",
+          "button_label",
+          "thanks",
+          "ask_company",
+          "ask_title",
+          "ask_phone",
+          "ask_message",
+          "active",
+          "views",
+          "submissions",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "SaveFormRequest": {
+        "description": "The full content of the form. Name and email are always asked.",
+        "properties": {
+          "name": {
+            "description": "Internal name; visitors do not see it.",
+            "type": "string",
+            "maxLength": 100,
+            "example": "Website contact"
+          },
+          "headline": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Let's talk"
+          },
+          "intro": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Tell us what you need."
+          },
+          "button_label": {
+            "description": "Defaults to \"Send\" when empty.",
+            "type": "string",
+            "maxLength": 40,
+            "example": "Send"
+          },
+          "thanks": {
+            "description": "Shown after submitting. A default is used when empty.",
+            "type": "string",
+            "maxLength": 500,
+            "example": "Thanks. We'll be in touch shortly."
+          },
+          "ask_company": {
+            "type": "boolean"
+          },
+          "ask_title": {
+            "type": "boolean"
+          },
+          "ask_phone": {
+            "type": "boolean"
+          },
+          "ask_message": {
+            "type": "boolean"
+          },
+          "active": {
+            "description": "An inactive form is 404 for visitors.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "headline",
+          "ask_company",
+          "ask_title",
+          "ask_phone",
+          "ask_message",
+          "active"
+        ],
+        "type": "object"
+      },
+      "PublicForm": {
+        "description": "What a visitor needs to render a form.",
+        "properties": {
+          "headline": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Let's talk"
+          },
+          "intro": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Tell us what you need."
+          },
+          "button_label": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "Send"
+          },
+          "thanks": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Thanks. We'll be in touch shortly."
+          },
+          "ask_company": {
+            "type": "boolean"
+          },
+          "ask_title": {
+            "type": "boolean"
+          },
+          "ask_phone": {
+            "type": "boolean"
+          },
+          "ask_message": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "headline",
+          "intro",
+          "button_label",
+          "thanks",
+          "ask_company",
+          "ask_title",
+          "ask_phone",
+          "ask_message"
+        ],
+        "type": "object"
+      },
+      "SubmitFormRequest": {
+        "description": "Fields that the form does not ask for are ignored.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Ada Park"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "example": "ada@northwind.example"
+          },
+          "company": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Northwind"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Head of Operations"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "+65 5550 0142"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 5000,
+            "example": "We need this by March."
+          },
+          "campaign": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "spring-webinar"
+          },
+          "fax": {
+            "description": "A trap for bots. People never see it; a submission that fills it in is dropped.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    "responses": {
+      "SignupResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/SignupResult"
+                }
+              },
+              "required": [
+                "data"
+              ]
+            }
+          }
+        },
+        "description": "The created user and a bearer token"
+      },
+      "ErrorResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "required": [
+                "error"
+              ]
+            }
+          }
+        },
+        "description": "Error"
+      },
+      "TokenResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              },
+              "required": [
+                "data"
+              ]
+            }
+          }
+        },
+        "description": "A bearer token"
+      },
+      "UserResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          }
+        },
+        "description": "User"
+      },
+      "UnauthorizedResponse": {
+        "description": "Missing or invalid bearer token, or the token's user no longer exists (code `auth/invalid_token`).\n",
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string",
+              "example": "Bearer error=\"invalid_token\""
+            }
+          }
+        }
+      },
+      "LeadListResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LeadList"
+            }
+          }
+        },
+        "description": "A page of leads"
+      },
+      "LeadResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/Lead"
+                }
+              },
+              "required": [
+                "data"
+              ]
+            }
+          }
+        },
+        "description": "Lead"
+      },
+      "ImportResultResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              },
+              "required": [
+                "data"
+              ]
+            }
+          }
+        },
+        "description": "ImportResult"
+      },
+      "LeadEventListResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LeadEventList"
+            }
+          }
+        },
+        "description": "A page of events"
+      },
+      "LeadEventResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/LeadEvent"
+                }
+              },
+              "required": [
+                "data"
+              ]
+            }
+          }
+        },
+        "description": "LeadEvent"
+      },
+      "LeadStatsResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/LeadStats"
+                }
+              },
+              "required": [
+                "data"
+              ]
+            }
+          }
+        },
+        "description": "LeadStats"
+      },
+      "FormListResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/FormList"
+            }
+          }
+        },
+        "description": "A page of forms"
+      },
+      "FormResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/Form"
+                }
+              },
+              "required": [
+                "data"
+              ]
+            }
+          }
+        },
+        "description": "Form"
+      },
+      "PublicFormResponse": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "$ref": "#/components/schemas/PublicForm"
+                }
+              },
+              "required": [
+                "data"
+              ]
+            }
+          }
+        },
+        "description": "PublicForm"
+      }
+    },
+    "parameters": {
+      "q": {
+        "in": "query",
+        "name": "q",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Matches part of the name, email or company, ignoring case."
+      },
+      "status": {
+        "in": "query",
+        "name": "status",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "new",
+            "contacted",
+            "qualified",
+            "proposal",
+            "won",
+            "lost"
+          ]
+        },
+        "description": "Only leads in this stage."
+      },
+      "source": {
+        "in": "query",
+        "name": "source",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "form",
+            "import",
+            "referral",
+            "event",
+            "outbound",
+            "other"
+          ]
+        },
+        "description": "Only leads from this source."
+      },
+      "form_id": {
+        "in": "query",
+        "name": "form_id",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "description": "Only leads that came through this form."
+      },
+      "due_by": {
+        "in": "query",
+        "name": "due_by",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Only open leads to follow up on or before this date (YYYY-MM-DD)."
+      },
+      "sort": {
+        "in": "query",
+        "name": "sort",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "recent",
+            "score",
+            "due"
+          ],
+          "default": "recent"
+        },
+        "description": "Newest first, highest score first, or oldest follow-up date first."
+      },
+      "limit": {
+        "in": "query",
+        "name": "limit",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        },
+        "description": "The numbers of items to return"
+      },
+      "cursor": {
+        "in": "query",
+        "name": "cursor",
+        "schema": {
+          "type": "string"
+        },
+        "description": "Opaque cursor from a previous response's next_cursor. Omit it to fetch the first page.\n"
+      },
+      "path_id": {
+        "in": "path",
+        "name": "id",
+        "required": true,
+        "schema": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "tz": {
+        "in": "query",
+        "name": "tz",
+        "schema": {
+          "type": "string",
+          "default": "UTC"
+        },
+        "description": "IANA timezone that decides what today is, such as Asia/Singapore."
+      },
+      "path_slug": {
+        "in": "path",
+        "name": "slug",
+        "required": true,
+        "schema": {
+          "type": "string"
+        },
+        "description": "The public identifier of a form."
+      }
+    },
+    "requestBodies": {
+      "CreateUserRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateUserRequest"
+            }
+          }
+        },
+        "required": true
+      },
+      "LoginRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LoginRequest"
+            }
+          }
+        },
+        "required": true
+      },
+      "CreateLeadRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateLeadRequest"
+            }
+          }
+        },
+        "required": true
+      },
+      "ImportLeadsRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ImportLeadsRequest"
+            }
+          }
+        },
+        "required": true
+      },
+      "UpdateLeadRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/UpdateLeadRequest"
+            }
+          }
+        },
+        "required": true
+      },
+      "CreateLeadEventRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CreateLeadEventRequest"
+            }
+          }
+        },
+        "required": true
+      },
+      "SaveFormRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SaveFormRequest"
+            }
+          }
+        },
+        "required": true
+      },
+      "SubmitFormRequest": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SubmitFormRequest"
+            }
+          }
+        },
+        "required": true
+      }
+    }
+  }
+}, {}, document.getElementById("redoc"));</script>
+</body>
+</html>

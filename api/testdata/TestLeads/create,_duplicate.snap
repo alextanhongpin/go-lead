@@ -1,0 +1,22 @@
+Created 2026-12-31 06:02:50
+-- Request.http --
+POST /leads HTTP/1.1
+Host: example.com
+Authorization: Bearer [REDACTED]
+Content-Length: 38
+Content-Type: application/json
+
+{
+  "email": "ada@northwind.example"
+}
+-- Response.http --
+HTTP/1.1 409 Conflict
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": {
+    "code": "lead/exists",
+    "message": "You already have a lead with this email"
+  }
+}

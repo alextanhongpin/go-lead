@@ -1,0 +1,74 @@
+Created 2026-12-31 06:02:50
+-- Request.http --
+PATCH /leads/1 HTTP/1.1
+Host: example.com
+Authorization: Bearer [REDACTED]
+Content-Length: 24
+Content-Type: application/json
+
+{
+  "follow_up_on": ""
+}
+-- Response.http --
+HTTP/1.1 200 OK
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "id": 1,
+    "form_id": 0,
+    "name": "Ada Park",
+    "email": "ada@northwind.example",
+    "company": "Northwind",
+    "title": "",
+    "phone": "",
+    "website": "",
+    "source": "form",
+    "campaign": "",
+    "message": "",
+    "status": "new",
+    "value": 1200,
+    "score": 55,
+    "signals": [
+      {
+        "label": "Work email address",
+        "points": 25,
+        "met": true
+      },
+      {
+        "label": "Decision-maker title",
+        "points": 20,
+        "met": false
+      },
+      {
+        "label": "Company known",
+        "points": 15,
+        "met": true
+      },
+      {
+        "label": "Came to you",
+        "points": 15,
+        "met": true
+      },
+      {
+        "label": "Phone number",
+        "points": 10,
+        "met": false
+      },
+      {
+        "label": "Wrote a real message",
+        "points": 10,
+        "met": false
+      },
+      {
+        "label": "Website known",
+        "points": 5,
+        "met": false
+      }
+    ],
+    "follow_up_on": "",
+    "created_at": "2026-01-02T03:04:05Z",
+    "updated_at": "2026-01-02T03:04:05Z"
+  }
+}

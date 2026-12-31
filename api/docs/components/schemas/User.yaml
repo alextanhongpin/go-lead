@@ -1,0 +1,25 @@
+properties:
+  id:
+    format: int64
+    type: integer
+    example: 1
+  username:
+    type: string
+    example: john
+  email:
+    format: email
+    type: string
+    example: john@mail.com
+  created_at:
+    format: date-time
+    type: string
+  updated_at:
+    format: date-time
+    type: string
+required:
+  - id
+  - username
+  - email
+  - created_at
+  - updated_at
+type: object

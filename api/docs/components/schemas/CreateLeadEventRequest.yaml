@@ -1,0 +1,11 @@
+properties:
+  kind:
+    type: string
+    enum: [note, call, email, meeting]
+  body:
+    description: Required for a note.
+    type: string
+    maxLength: 5000
+    example: Left a voicemail
+required: [kind]
+type: object

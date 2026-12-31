@@ -1,0 +1,19 @@
+---
+get:
+  operationId: getStats
+  summary: Summarise your pipeline
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: ../components/parameters/tz.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/LeadStatsResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Leads

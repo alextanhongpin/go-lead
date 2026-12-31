@@ -1,0 +1,6 @@
+---
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/FormList.yaml
+description: A page of forms

@@ -1,0 +1,17 @@
+Created 2026-12-31 06:02:50
+-- Request.http --
+GET /stats?tz=Mars/Base HTTP/1.1
+Host: example.com
+Authorization: Bearer [REDACTED]
+
+-- Response.http --
+HTTP/1.1 400 Bad Request
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": {
+    "code": "lead/invalid_timezone",
+    "message": "Timezone must be an IANA name such as Asia/Singapore"
+  }
+}

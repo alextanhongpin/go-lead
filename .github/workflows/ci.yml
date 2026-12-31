@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and vet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          # Caching is done by .github/actions/go-cache.
+          cache: false
+
+      - uses: ./.github/actions/go-cache
+        with:
+          job: lint
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          # Must be built with a Go version >= the one in go.mod. Pinned because
+          # depguard's rule semantics differ between releases.
+          version: v2.16.0
+
+      # Uses the golangci-lint that the previous step put on PATH.
+      - name: depguard rules fire
+        run: make lint-rules
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          # Caching is done by .github/actions/go-cache.
+          cache: false
+
+      - uses: ./.github/actions/go-cache
+        with:
+          job: test
+
+      # Docker is available on ubuntu-latest, so testcontainers-based storage
+      # tests run as-is.
+      - name: go test
+        run: go test -race ./...
+
+  web:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+      - run: npm test
+      # Type-checks before it builds.
+      - run: npm run build
+
+  generated:
+    name: Generated code is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          # Caching is done by .github/actions/go-cache.
+          cache: false
+
+      - uses: ./.github/actions/go-cache
+        with:
+          job: generated
+
+      # The TypeScript types of the API are generated too.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # Runs sqlc, the OpenAPI bundler and openapi-typescript, then fails on any
+      # diff or untracked generated file.
+      - name: make check-generated
+        run: make check-generated
+
+  migration-order:
+    name: Migrations sort after main
+    runs-on: ubuntu-latest
+    steps:
+      # Full history so origin/main and the merge base are available.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Fails if a migration added in this branch sorts before the newest one
+      # on origin/main (db.Strict would refuse to start such a database).
+      - name: Check migration order
+        run: scripts/check-migration-order.sh origin/main

@@ -1,0 +1,20 @@
+---
+post:
+  operationId: importLeads
+  summary: Add up to 1000 leads at once
+  description: Bad rows and duplicate emails are skipped and reported; the rest are created.
+  security:
+    - bearerAuth: []
+  requestBody:
+    $ref: ../components/requestBodies/ImportLeadsRequest.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/ImportResultResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Leads

@@ -1,0 +1,19 @@
+---
+post:
+  operationId: signup
+  summary: Create an account
+  description: Creates a user and returns it with a bearer token, so the caller is signed in.
+  security: []
+  requestBody:
+    $ref: ../components/requestBodies/CreateUserRequest.yaml
+  responses:
+    '201':
+      $ref: ../components/responses/SignupResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '409':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Auth

@@ -1,0 +1,62 @@
+---
+parameters:
+  - $ref: ../components/parameters/path_id.yaml
+get:
+  operationId: getLead
+  summary: Get a lead
+  security:
+    - bearerAuth: []
+  responses:
+    '200':
+      $ref: ../components/responses/LeadResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    '404':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Leads
+patch:
+  operationId: updateLead
+  summary: Change some fields of a lead
+  description: A change of status is recorded on the timeline.
+  security:
+    - bearerAuth: []
+  requestBody:
+    $ref: ../components/requestBodies/UpdateLeadRequest.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/LeadResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    '404':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '409':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Leads
+delete:
+  operationId: deleteLead
+  summary: Delete a lead and its timeline
+  security:
+    - bearerAuth: []
+  responses:
+    '204':
+      description: Done
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    '404':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Leads

@@ -1,0 +1,20 @@
+properties:
+  access_token:
+    description: |
+      HS256 JWT. `sub` is the user id; `iss`, `iat`, `nbf` and `exp` are always set. Send it as
+      `Authorization: Bearer <access_token>`.
+    type: string
+  token_type:
+    description: Always `Bearer`.
+    type: string
+    example: Bearer
+  expires_in:
+    description: Seconds until the token expires.
+    type: integer
+    format: int64
+    example: 900
+required:
+  - access_token
+  - token_type
+  - expires_in
+type: object

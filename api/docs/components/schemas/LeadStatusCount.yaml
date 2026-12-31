@@ -1,0 +1,12 @@
+properties:
+  status:
+    type: string
+    enum: [new, contacted, qualified, proposal, won, lost]
+  leads:
+    type: integer
+    format: int64
+  value:
+    type: integer
+    format: int64
+required: [status, leads, value]
+type: object

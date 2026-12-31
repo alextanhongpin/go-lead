@@ -1,0 +1,37 @@
+Created 2026-12-31 06:02:50
+-- Request.http --
+GET /stats?tz=Asia/Singapore HTTP/1.1
+Host: example.com
+Authorization: Bearer [REDACTED]
+
+-- Response.http --
+HTTP/1.1 200 OK
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "statuses": [
+      {
+        "status": "new",
+        "leads": 2,
+        "value": 5
+      }
+    ],
+    "sources": [
+      {
+        "source": "form",
+        "leads": 2,
+        "won": 1
+      }
+    ],
+    "days": [
+      {
+        "day": "2026-01-09",
+        "leads": 2
+      }
+    ],
+    "due": 2,
+    "overdue": 1
+  }
+}

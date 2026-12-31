@@ -1,0 +1,6 @@
+in: path
+name: slug
+required: true
+schema:
+  type: string
+description: The public identifier of a form.

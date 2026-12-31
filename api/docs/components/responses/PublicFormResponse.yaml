@@ -1,0 +1,11 @@
+---
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        data:
+          $ref: ../schemas/PublicForm.yaml
+      required:
+        - data
+description: PublicForm

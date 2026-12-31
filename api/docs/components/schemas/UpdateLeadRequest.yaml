@@ -1,0 +1,54 @@
+description: Only the fields that are present change.
+properties:
+  name:
+    type: string
+    maxLength: 200
+    example: Ada Park
+  email:
+    description: Unique per user, ignoring case. May be empty.
+    type: string
+    maxLength: 320
+    example: ada@northwind.example
+  company:
+    type: string
+    maxLength: 200
+    example: Northwind
+  title:
+    type: string
+    maxLength: 200
+    example: Head of Operations
+  phone:
+    type: string
+    maxLength: 50
+    example: "+65 5550 0142"
+  website:
+    type: string
+    maxLength: 500
+    example: https://northwind.example
+  source:
+    type: string
+    enum: [form, import, referral, event, outbound, other]
+  campaign:
+    description: Where the lead came from in more detail, such as utm_campaign.
+    type: string
+    maxLength: 200
+    example: spring-webinar
+  message:
+    type: string
+    maxLength: 5000
+    example: We need this by March.
+  status:
+    type: string
+    enum: [new, contacted, qualified, proposal, won, lost]
+  value:
+    description: Estimated deal value in whole currency units.
+    type: integer
+    format: int64
+    minimum: 0
+    maximum: 1000000000000
+    example: 12000
+  follow_up_on:
+    description: Date to get back to the lead, as YYYY-MM-DD. An empty string clears it.
+    type: string
+    example: '2026-03-14'
+type: object
