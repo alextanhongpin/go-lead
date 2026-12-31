@@ -27,7 +27,7 @@ Go package `api`: the HTTP layer for the OpenAPI spec in `api/docs`. It decodes 
 
   | Route | Response | Auth |
   |---|---|---|
-  | `GET /leads` | 200 `{data: [Lead], next_cursor}`; query `q`, `status`, `source`, `form_id`, `due_by`, `sort` (`recent`, `score`, `due`), `limit`, `cursor` | Bearer JWT |
+  | `GET /leads` | 200 `{data: [Lead], next_cursor}`; query `q` (name, email, company, service), `status`, `source`, `form_id`, `due_by`, `sort` (`recent`, `score`, `due`), `limit`, `cursor` | Bearer JWT |
   | `POST /leads` | 201 `Lead`; 409 `lead/exists` if the caller already has the email | Bearer JWT |
   | `POST /leads/import` | 200 `{created, duplicates, invalid: [{row, code, message}]}` for 1-1000 leads; `row` counts from 0 | Bearer JWT |
   | `GET /leads/export` | 200 CSV; the same filters as the list | Bearer JWT |
@@ -40,7 +40,7 @@ Go package `api`: the HTTP layer for the OpenAPI spec in `api/docs`. It decodes 
   | `GET /forms`, `POST /forms` | 200 `{data: [Form], next_cursor}`, 201 `Form` | Bearer JWT |
   | `PUT /forms/{id}`, `DELETE /forms/{id}` | 200 `Form`, 204 | Bearer JWT |
   | `GET /public/forms/{slug}` | 200 `PublicForm`; counts a view | Public |
-  | `POST /public/forms/{slug}/submissions` | 204, whether the email was new or not | Public |
+  | `POST /public/forms/{slug}/submissions` | 204, whether the email was new or not; 400 `lead/invalid_service` if the form has services and none of them was chosen | Public |
 
 - [`middleware.go:Middleware`] `type Middleware = func(http.Handler) http.Handler`.
 - [`middleware.go:RequireAuth`] `func RequireAuth(secret []byte, issuer string) Middleware`. [`middleware.go:OptionalAuth`] Same signature; lets requests with no bearer token through anonymously (no route uses it now). Wrapped handlers read the caller with `api.UserID(ctx)`. Rejection is logged with a fixed reason; successful auth calls `api.SetUserID`.

@@ -6,22 +6,39 @@ export function FormView(props: {
   form: PublicForm;
   preview?: boolean;
   pending?: boolean;
+  /** The service to select at first. */
+  service?: string;
   error?: string;
   onSubmit?: (values: Submission) => void;
 }) {
   const { form, preview } = props;
   // Ids must not repeat while the preview sits next to the editor.
   const id = (name: string) => (preview ? `preview-${name}` : name);
+  const wanted = props.service?.trim().toLowerCase();
+  const asks = form.services.length > 0;
   return (
     <form
-      className="public-form"
+      className={asks ? "public-form request" : "public-form"}
       onSubmit={(e) => {
         e.preventDefault();
         props.onSubmit?.(Object.fromEntries(new FormData(e.currentTarget)) as unknown as Submission);
       }}
     >
-      <h1>{form.headline || "Your headline"}</h1>
-      {form.intro && <p>{form.intro}</p>}
+      <header>
+        <h1>{form.headline || "Your headline"}</h1>
+        {form.intro && <p>{form.intro}</p>}
+      </header>
+      {asks && (
+        <fieldset className="services">
+          <legend>What do you need?</legend>
+          {form.services.map((s, i) => (
+            <label key={i}>
+              <input type="radio" id={id(`service-${i}`)} name="service" value={s} required defaultChecked={s.toLowerCase() === wanted} />
+              {s}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <Field label="Name">
         <input id={id("name")} name="name" required maxLength={200} autoComplete="name" />
       </Field>

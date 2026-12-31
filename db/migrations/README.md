@@ -19,6 +19,7 @@ Ordered SQL migration files managed by [dbmate](https://github.com/amacneil/dbma
 | `20261231060000_create_table_forms.sql` | Creates `app.forms`. **The down block drops it with its data.** |
 | `20261231060001_create_table_leads.sql` | Creates `app.leads`. **The down block drops it with its data.** |
 | `20261231060002_create_table_lead_events.sql` | Creates `app.lead_events`, the timeline. **The down block drops it with its data.** |
+| `20261231070000_add_services.sql` | Adds `app.forms.services` (at most 20) and `app.leads.service` (at most 100 characters). **The down block drops both columns with their data.** |
 
 ### Current Schema Objects (after all migrations)
 

@@ -74,6 +74,8 @@ type Lead struct {
 	Phone   string      `json:"phone"`
 	Website string      `json:"website"`
 	Source  Lead_Source `json:"source"`
+	// What the lead asked for.
+	Service string `json:"service"`
 	// Where the lead came from in more detail, such as utm_campaign.
 	Campaign string      `json:"campaign"`
 	Message  string      `json:"message"`
@@ -112,6 +114,8 @@ type CreateLeadRequest struct {
 	Phone   *string                   `json:"phone,omitempty"`
 	Website *string                   `json:"website,omitempty"`
 	Source  *CreateLeadRequest_Source `json:"source,omitempty"`
+	// What the lead asked for.
+	Service *string `json:"service,omitempty"`
 	// Where the lead came from in more detail, such as utm_campaign.
 	Campaign *string                   `json:"campaign,omitempty"`
 	Message  *string                   `json:"message,omitempty"`
@@ -155,6 +159,8 @@ type UpdateLeadRequest struct {
 	Phone   *string                   `json:"phone,omitempty"`
 	Website *string                   `json:"website,omitempty"`
 	Source  *UpdateLeadRequest_Source `json:"source,omitempty"`
+	// What the lead asked for.
+	Service *string `json:"service,omitempty"`
 	// Where the lead came from in more detail, such as utm_campaign.
 	Campaign *string                   `json:"campaign,omitempty"`
 	Message  *string                   `json:"message,omitempty"`
@@ -253,6 +259,8 @@ type Form struct {
 	Submissions int64     `json:"submissions"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
+	// What a visitor must choose one from. Empty when the form does not ask.
+	Services []string `json:"services"`
 }
 
 // SaveFormRequest is the full content of the form. Name and email are always
@@ -272,6 +280,9 @@ type SaveFormRequest struct {
 	AskMessage bool    `json:"ask_message"`
 	// An inactive form is 404 for visitors.
 	Active bool `json:"active"`
+	// What a visitor must choose one from. Leave it out for a form that does not
+	// ask. Blanks and repeats are dropped.
+	Services []string `json:"services,omitempty"`
 }
 
 // PublicForm What a visitor needs to render a form.
@@ -284,16 +295,20 @@ type PublicForm struct {
 	AskTitle    bool   `json:"ask_title"`
 	AskPhone    bool   `json:"ask_phone"`
 	AskMessage  bool   `json:"ask_message"`
+	// What the visitor must choose one from. Empty when the form does not ask.
+	Services []string `json:"services"`
 }
 
 // SubmitFormRequest Fields that the form does not ask for are ignored.
 type SubmitFormRequest struct {
-	Name     *string `json:"name,omitempty"`
-	Email    string  `json:"email"`
-	Company  *string `json:"company,omitempty"`
-	Title    *string `json:"title,omitempty"`
-	Phone    *string `json:"phone,omitempty"`
-	Message  *string `json:"message,omitempty"`
+	Name    *string `json:"name,omitempty"`
+	Email   string  `json:"email"`
+	Company *string `json:"company,omitempty"`
+	Title   *string `json:"title,omitempty"`
+	Phone   *string `json:"phone,omitempty"`
+	Message *string `json:"message,omitempty"`
+	// One of the form's services, spelled the same. Required if the form has any.
+	Service  *string `json:"service,omitempty"`
 	Campaign *string `json:"campaign,omitempty"`
 	// A trap for bots. People never see it; a submission that fills it in is
 	// dropped.

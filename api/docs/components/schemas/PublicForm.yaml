@@ -24,5 +24,13 @@ properties:
     type: boolean
   ask_message:
     type: boolean
-required: [headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message]
+  services:
+    description: What the visitor must choose one from. Empty when the form does not ask.
+    type: array
+    maxItems: 20
+    items:
+      type: string
+      maxLength: 100
+    example: [Website design, Branding]
+required: [headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, services]
 type: object

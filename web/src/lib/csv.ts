@@ -52,6 +52,7 @@ export const IMPORT_FIELDS = [
   { id: "website", label: "Website", match: /website|url|domain/ },
   { id: "value", label: "Value", match: /value|amount|deal/ },
   { id: "source", label: "Source", match: /^(lead.?)?source$/ },
+  { id: "service", label: "Service", match: /service|interest/ },
   { id: "campaign", label: "Campaign", match: /campaign|utm/ },
   { id: "message", label: "Message", match: /message|notes?|comment/ },
 ] as const;
@@ -95,6 +96,7 @@ export function toLead(row: string[], mapping: Mapping): LeadInput {
     value: parseValue(get("value")),
     source: SOURCES.some((s) => s.id === source) ? (source as LeadSource) : "import",
     campaign: get("campaign"),
+    service: get("service"),
     message: get("message"),
   };
 }

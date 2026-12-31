@@ -147,7 +147,7 @@ func (h *LeadHandler) importLeads(w http.ResponseWriter, r *http.Request, ownerI
 
 var exportHeader = []string{
 	"name", "email", "company", "title", "phone", "website", "status", "score", "value",
-	"source", "campaign", "follow_up_on", "last_contacted_at", "created_at", "message",
+	"source", "campaign", "service", "follow_up_on", "last_contacted_at", "created_at", "message",
 }
 
 // exportLeads streams every lead that matches the filters.
@@ -217,6 +217,7 @@ func (h *LeadHandler) updateLead(w http.ResponseWriter, r *http.Request, ownerID
 		Website:  body.Website,
 		Source:   (*domain.LeadSource)(body.Source),
 		Campaign: body.Campaign,
+		Service:  body.Service,
 		Message:  body.Message,
 		Status:   (*domain.LeadStatus)(body.Status),
 		Value:    body.Value,
@@ -349,6 +350,7 @@ func newCreateLeadRequest(l apiclientmodel.CreateLeadRequest) (usecase.CreateLea
 		Website:    deref(l.Website),
 		Source:     domain.LeadSource(deref(l.Source)),
 		Campaign:   deref(l.Campaign),
+		Service:    deref(l.Service),
 		Message:    deref(l.Message),
 		Status:     domain.LeadStatus(deref(l.Status)),
 		Value:      deref(l.Value),
@@ -377,6 +379,7 @@ func toClientLead(l *domain.Lead) apiclientmodel.Lead {
 		Website:         l.Website,
 		Source:          apiclientmodel.Lead_Source(l.Source),
 		Campaign:        l.Campaign,
+		Service:         l.Service,
 		Message:         l.Message,
 		Status:          apiclientmodel.Lead_Status(l.Status),
 		Value:           l.Value,
@@ -404,7 +407,7 @@ func exportRow(l *domain.Lead) []string {
 	}
 	row := []string{
 		l.Name, l.Email, l.Company, l.Title, l.Phone, l.Website, string(l.Status),
-		strconv.Itoa(int(l.Score)), strconv.FormatInt(l.Value, 10), string(l.Source), l.Campaign,
+		strconv.Itoa(int(l.Score)), strconv.FormatInt(l.Value, 10), string(l.Source), l.Campaign, l.Service,
 		formatDate(l.FollowUpOn), contacted, l.CreatedAt.UTC().Format(time.RFC3339), l.Message,
 	}
 	for i, cell := range row {

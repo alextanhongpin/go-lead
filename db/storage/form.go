@@ -37,6 +37,7 @@ func (r *FormRepository) CreateForm(ctx context.Context, f domain.Form) (*domain
 		AskPhone:    f.AskPhone,
 		AskMessage:  f.AskMessage,
 		Active:      f.Active,
+		Services:    f.Services,
 	}))
 }
 
@@ -66,6 +67,7 @@ func (r *FormRepository) UpdateForm(ctx context.Context, f domain.Form) (*domain
 		AskPhone:    f.AskPhone,
 		AskMessage:  f.AskMessage,
 		Active:      f.Active,
+		Services:    f.Services,
 	}))
 }
 
@@ -121,6 +123,7 @@ func toForm(f *postgres.AppForm) *domain.Form {
 		AskPhone:    f.AskPhone,
 		AskMessage:  f.AskMessage,
 		Active:      f.Active,
+		Services:    f.Services,
 		Views:       f.Views,
 		Submissions: f.Submissions,
 		CreatedAt:   f.CreatedAt,

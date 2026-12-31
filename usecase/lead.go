@@ -22,6 +22,7 @@ type CreateLeadRequest struct {
 	Website    string
 	Source     domain.LeadSource
 	Campaign   string
+	Service    string
 	Message    string
 	Status     domain.LeadStatus
 	Value      int64
@@ -39,6 +40,7 @@ type UpdateLeadRequest struct {
 	Website    *string
 	Source     *domain.LeadSource
 	Campaign   *string
+	Service    *string
 	Message    *string
 	Status     *domain.LeadStatus
 	Value      *int64
@@ -347,6 +349,7 @@ func newLead(ownerID int64, req CreateLeadRequest) domain.Lead {
 		Website:    req.Website,
 		Source:     req.Source,
 		Campaign:   req.Campaign,
+		Service:    req.Service,
 		Message:    req.Message,
 		Status:     req.Status,
 		Value:      req.Value,
@@ -367,6 +370,7 @@ func (req UpdateLeadRequest) apply(l *domain.Lead) {
 	set(&l.Website, req.Website)
 	set(&l.Source, req.Source)
 	set(&l.Campaign, req.Campaign)
+	set(&l.Service, req.Service)
 	set(&l.Message, req.Message)
 	set(&l.Status, req.Status)
 	set(&l.Value, req.Value)

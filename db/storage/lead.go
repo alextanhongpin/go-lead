@@ -44,6 +44,7 @@ func (r *LeadRepository) CreateLead(ctx context.Context, l domain.Lead) (*domain
 		Website:    l.Website,
 		Source:     string(l.Source),
 		Campaign:   l.Campaign,
+		Service:    l.Service,
 		Message:    l.Message,
 		Status:     string(l.Status),
 		Value:      l.Value,
@@ -64,6 +65,7 @@ func (r *LeadRepository) ImportLeads(ctx context.Context, ownerID int64, leads [
 		p.Websites = append(p.Websites, l.Website)
 		p.Sources = append(p.Sources, string(l.Source))
 		p.Campaigns = append(p.Campaigns, l.Campaign)
+		p.Services = append(p.Services, l.Service)
 		p.Messages = append(p.Messages, l.Message)
 		p.LeadValues = append(p.LeadValues, l.Value)
 		p.Scores = append(p.Scores, l.Score)
@@ -129,6 +131,7 @@ func (r *LeadRepository) UpdateLead(ctx context.Context, l domain.Lead) (*domain
 		Website:         l.Website,
 		Source:          string(l.Source),
 		Campaign:        l.Campaign,
+		Service:         l.Service,
 		Message:         l.Message,
 		Status:          string(l.Status),
 		Value:           l.Value,
@@ -251,7 +254,7 @@ func mapLeadError(err error) error {
 		switch ConstraintName(err) {
 		case "leads_name_length_check":
 			return domain.ErrInvalidLeadName
-		case "leads_text_length_check":
+		case "leads_text_length_check", "leads_service_length_check":
 			return domain.ErrInvalidLeadText
 		case "leads_status_check":
 			return domain.ErrInvalidLeadStatus
@@ -281,6 +284,7 @@ func toLead(l *postgres.AppLead) *domain.Lead {
 		Website:         l.Website,
 		Source:          domain.LeadSource(l.Source),
 		Campaign:        l.Campaign,
+		Service:         l.Service,
 		Message:         l.Message,
 		Status:          domain.LeadStatus(l.Status),
 		Value:           l.Value,

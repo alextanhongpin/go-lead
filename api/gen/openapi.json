@@ -941,6 +941,12 @@
               "other"
             ]
           },
+          "service": {
+            "description": "What the lead asked for.",
+            "type": "string",
+            "maxLength": 100,
+            "example": "Website design"
+          },
           "campaign": {
             "description": "Where the lead came from in more detail, such as utm_campaign.",
             "type": "string",
@@ -1014,6 +1020,7 @@
           "website",
           "source",
           "campaign",
+          "service",
           "message",
           "status",
           "value",
@@ -1090,6 +1097,12 @@
               "outbound",
               "other"
             ]
+          },
+          "service": {
+            "description": "What the lead asked for.",
+            "type": "string",
+            "maxLength": 100,
+            "example": "Website design"
           },
           "campaign": {
             "description": "Where the lead came from in more detail, such as utm_campaign.",
@@ -1237,6 +1250,12 @@
               "outbound",
               "other"
             ]
+          },
+          "service": {
+            "description": "What the lead asked for.",
+            "type": "string",
+            "maxLength": 100,
+            "example": "Website design"
           },
           "campaign": {
             "description": "Where the lead came from in more detail, such as utm_campaign.",
@@ -1561,6 +1580,19 @@
           "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "services": {
+            "description": "What a visitor must choose one from. Empty when the form does not ask.",
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "example": [
+              "Website design",
+              "Branding"
+            ]
           }
         },
         "required": [
@@ -1576,6 +1608,7 @@
           "ask_phone",
           "ask_message",
           "active",
+          "services",
           "views",
           "submissions",
           "created_at",
@@ -1629,6 +1662,19 @@
           "active": {
             "description": "An inactive form is 404 for visitors.",
             "type": "boolean"
+          },
+          "services": {
+            "description": "What a visitor must choose one from. Leave it out for a form that does not ask. Blanks and repeats are dropped.",
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "example": [
+              "Website design",
+              "Branding"
+            ]
           }
         },
         "required": [
@@ -1676,6 +1722,19 @@
           },
           "ask_message": {
             "type": "boolean"
+          },
+          "services": {
+            "description": "What the visitor must choose one from. Empty when the form does not ask.",
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "example": [
+              "Website design",
+              "Branding"
+            ]
           }
         },
         "required": [
@@ -1686,7 +1745,8 @@
           "ask_company",
           "ask_title",
           "ask_phone",
-          "ask_message"
+          "ask_message",
+          "services"
         ],
         "type": "object"
       },
@@ -1722,6 +1782,12 @@
             "type": "string",
             "maxLength": 5000,
             "example": "We need this by March."
+          },
+          "service": {
+            "description": "One of the form's services, spelled the same. Required if the form has any.",
+            "type": "string",
+            "maxLength": 100,
+            "example": "Website design"
           },
           "campaign": {
             "type": "string",

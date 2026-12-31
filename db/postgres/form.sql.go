@@ -7,12 +7,14 @@ package postgres
 
 import (
 	"context"
+
+	"github.com/lib/pq"
 )
 
 const createForm = `-- name: CreateForm :one
-INSERT INTO app.forms (owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-RETURNING id, owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at
+INSERT INTO app.forms (owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, services)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::text[])
+RETURNING id, owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at, services
 `
 
 type CreateFormParams struct {
@@ -28,6 +30,7 @@ type CreateFormParams struct {
 	AskPhone    bool
 	AskMessage  bool
 	Active      bool
+	Services    []string
 }
 
 func (q *Queries) CreateForm(ctx context.Context, arg CreateFormParams) (*AppForm, error) {
@@ -44,6 +47,7 @@ func (q *Queries) CreateForm(ctx context.Context, arg CreateFormParams) (*AppFor
 		arg.AskPhone,
 		arg.AskMessage,
 		arg.Active,
+		pq.Array(arg.Services),
 	)
 	var i AppForm
 	err := row.Scan(
@@ -64,6 +68,7 @@ func (q *Queries) CreateForm(ctx context.Context, arg CreateFormParams) (*AppFor
 		&i.Submissions,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		pq.Array(&i.Services),
 	)
 	return &i, err
 }
@@ -86,7 +91,7 @@ func (q *Queries) DeleteForm(ctx context.Context, arg DeleteFormParams) (int64, 
 }
 
 const listForms = `-- name: ListForms :many
-SELECT id, owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at FROM app.forms
+SELECT id, owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at, services FROM app.forms
 WHERE owner_id = $1 AND id > $2
 ORDER BY id
 LIMIT $3
@@ -125,6 +130,7 @@ func (q *Queries) ListForms(ctx context.Context, arg ListFormsParams) ([]*AppFor
 			&i.Submissions,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			pq.Array(&i.Services),
 		); err != nil {
 			return nil, err
 		}
@@ -142,7 +148,7 @@ func (q *Queries) ListForms(ctx context.Context, arg ListFormsParams) ([]*AppFor
 const submitActiveForm = `-- name: SubmitActiveForm :one
 UPDATE app.forms SET submissions = submissions + 1
 WHERE slug = $1 AND active
-RETURNING id, owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at
+RETURNING id, owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at, services
 `
 
 // Public: counts a submission. Only active forms accept one.
@@ -167,6 +173,7 @@ func (q *Queries) SubmitActiveForm(ctx context.Context, slug string) (*AppForm, 
 		&i.Submissions,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		pq.Array(&i.Services),
 	)
 	return &i, err
 }
@@ -174,9 +181,10 @@ func (q *Queries) SubmitActiveForm(ctx context.Context, slug string) (*AppForm, 
 const updateForm = `-- name: UpdateForm :one
 UPDATE app.forms
 SET name = $1, headline = $2, intro = $3, button_label = $4, thanks = $5,
-    ask_company = $6, ask_title = $7, ask_phone = $8, ask_message = $9, active = $10
-WHERE id = $11 AND owner_id = $12
-RETURNING id, owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at
+    ask_company = $6, ask_title = $7, ask_phone = $8, ask_message = $9, active = $10,
+    services = $11::text[]
+WHERE id = $12 AND owner_id = $13
+RETURNING id, owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at, services
 `
 
 type UpdateFormParams struct {
@@ -190,6 +198,7 @@ type UpdateFormParams struct {
 	AskPhone    bool
 	AskMessage  bool
 	Active      bool
+	Services    []string
 	ID          int64
 	OwnerID     int64
 }
@@ -206,6 +215,7 @@ func (q *Queries) UpdateForm(ctx context.Context, arg UpdateFormParams) (*AppFor
 		arg.AskPhone,
 		arg.AskMessage,
 		arg.Active,
+		pq.Array(arg.Services),
 		arg.ID,
 		arg.OwnerID,
 	)
@@ -228,6 +238,7 @@ func (q *Queries) UpdateForm(ctx context.Context, arg UpdateFormParams) (*AppFor
 		&i.Submissions,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		pq.Array(&i.Services),
 	)
 	return &i, err
 }
@@ -235,7 +246,7 @@ func (q *Queries) UpdateForm(ctx context.Context, arg UpdateFormParams) (*AppFor
 const viewActiveForm = `-- name: ViewActiveForm :one
 UPDATE app.forms SET views = views + 1
 WHERE slug = $1 AND active
-RETURNING id, owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at
+RETURNING id, owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at, services
 `
 
 // Public: counts a view. Only active forms are visible.
@@ -260,6 +271,7 @@ func (q *Queries) ViewActiveForm(ctx context.Context, slug string) (*AppForm, er
 		&i.Submissions,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		pq.Array(&i.Services),
 	)
 	return &i, err
 }

@@ -155,7 +155,10 @@ export function LeadsPage() {
                       "–"
                     )}
                   </td>
-                  <td>{sourceLabel(l.source)}</td>
+                  <td>
+                    {sourceLabel(l.source)}
+                    {l.service && <small className="service">{l.service}</small>}
+                  </td>
                   <td>{ago(l.created_at)}</td>
                 </tr>
               ))}
@@ -201,7 +204,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (q: string) =
       id="search"
       type="search"
       aria-label="Search leads"
-      placeholder="Search name, email, company ( / )"
+      placeholder="Search name, email, service ( / )"
       value={text}
       onChange={(e) => setText(e.target.value)}
     />

@@ -19,6 +19,7 @@ type SaveFormRequest struct {
 	AskPhone    bool
 	AskMessage  bool
 	Active      bool
+	Services    []string
 }
 
 // SubmitFormRequest is what a visitor sent.
@@ -30,6 +31,7 @@ type SubmitFormRequest struct {
 	Phone    string
 	Message  string
 	Campaign string
+	Service  string
 }
 
 // FormRepository persists capture forms. A form that is not ownerID's must be
@@ -119,11 +121,15 @@ func (uc *FormUsecase) Submit(ctx context.Context, slug string, req SubmitFormRe
 			Phone:    req.Phone,
 			Message:  req.Message,
 			Campaign: req.Campaign,
+			Service:  req.Service,
 		})
 		if err != nil {
 			return err
 		}
 		body := "Sent “" + form.Name + "”"
+		if lead.Service != "" {
+			body += "\nService: " + lead.Service
+		}
 		if lead.Message != "" {
 			body += "\n" + lead.Message
 		}
@@ -152,5 +158,6 @@ func newForm(ownerID int64, req SaveFormRequest) domain.Form {
 		AskPhone:    req.AskPhone,
 		AskMessage:  req.AskMessage,
 		Active:      req.Active,
+		Services:    req.Services,
 	}
 }

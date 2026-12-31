@@ -1,6 +1,6 @@
 -- name: CreateForm :one
-INSERT INTO app.forms (owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active)
-VALUES (@owner_id, @slug, @name, @headline, @intro, @button_label, @thanks, @ask_company, @ask_title, @ask_phone, @ask_message, @active)
+INSERT INTO app.forms (owner_id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, services)
+VALUES (@owner_id, @slug, @name, @headline, @intro, @button_label, @thanks, @ask_company, @ask_title, @ask_phone, @ask_message, @active, @services::text[])
 RETURNING *;
 
 -- name: ListForms :many
@@ -12,7 +12,8 @@ LIMIT @page_size;
 -- name: UpdateForm :one
 UPDATE app.forms
 SET name = @name, headline = @headline, intro = @intro, button_label = @button_label, thanks = @thanks,
-    ask_company = @ask_company, ask_title = @ask_title, ask_phone = @ask_phone, ask_message = @ask_message, active = @active
+    ask_company = @ask_company, ask_title = @ask_title, ask_phone = @ask_phone, ask_message = @ask_message, active = @active,
+    services = @services::text[]
 WHERE id = @id AND owner_id = @owner_id
 RETURNING *;
 

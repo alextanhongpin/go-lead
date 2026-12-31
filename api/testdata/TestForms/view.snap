@@ -18,6 +18,9 @@ Content-Type: application/json; charset=utf-8
     "ask_company": true,
     "ask_title": false,
     "ask_phone": false,
-    "ask_message": false
+    "ask_message": false,
+    "services": [
+      "Design"
+    ]
   }
 }

@@ -14,9 +14,9 @@ import (
 )
 
 const createLead = `-- name: CreateLead :one
-INSERT INTO app.leads (owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
-RETURNING id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at
+INSERT INTO app.leads (owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, service)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+RETURNING id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at, service
 `
 
 type CreateLeadParams struct {
@@ -35,6 +35,7 @@ type CreateLeadParams struct {
 	Value      int64
 	Score      int32
 	FollowUpOn sql.NullTime
+	Service    string
 }
 
 func (q *Queries) CreateLead(ctx context.Context, arg CreateLeadParams) (*AppLead, error) {
@@ -54,6 +55,7 @@ func (q *Queries) CreateLead(ctx context.Context, arg CreateLeadParams) (*AppLea
 		arg.Value,
 		arg.Score,
 		arg.FollowUpOn,
+		arg.Service,
 	)
 	var i AppLead
 	err := row.Scan(
@@ -76,6 +78,7 @@ func (q *Queries) CreateLead(ctx context.Context, arg CreateLeadParams) (*AppLea
 		&i.LastContactedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Service,
 	)
 	return &i, err
 }
@@ -152,7 +155,7 @@ func (q *Queries) DeleteLead(ctx context.Context, arg DeleteLeadParams) (int64, 
 }
 
 const getLead = `-- name: GetLead :one
-SELECT id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at FROM app.leads WHERE id = $1 AND owner_id = $2
+SELECT id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at, service FROM app.leads WHERE id = $1 AND owner_id = $2
 `
 
 type GetLeadParams struct {
@@ -183,13 +186,14 @@ func (q *Queries) GetLead(ctx context.Context, arg GetLeadParams) (*AppLead, err
 		&i.LastContactedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Service,
 	)
 	return &i, err
 }
 
 const importLeads = `-- name: ImportLeads :many
-INSERT INTO app.leads (owner_id, name, email, company, title, phone, website, source, campaign, message, status, value, score)
-SELECT $1::bigint, r.name, r.email, r.company, r.title, r.phone, r.website, r.source, r.campaign, r.message, 'new', r.value, r.score
+INSERT INTO app.leads (owner_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, service)
+SELECT $1::bigint, r.name, r.email, r.company, r.title, r.phone, r.website, r.source, r.campaign, r.message, 'new', r.value, r.score, r.service
 FROM (
     SELECT
         unnest($2::text[]) AS name,
@@ -202,7 +206,8 @@ FROM (
         unnest($9::text[]) AS campaign,
         unnest($10::text[]) AS message,
         unnest($11::bigint[]) AS value,
-        unnest($12::int[]) AS score
+        unnest($12::int[]) AS score,
+        unnest($13::text[]) AS service
 ) AS r
 ON CONFLICT (owner_id, lower(email)) WHERE email <> '' DO NOTHING
 RETURNING id
@@ -221,6 +226,7 @@ type ImportLeadsParams struct {
 	Messages   []string
 	LeadValues []int64
 	Scores     []int32
+	Services   []string
 }
 
 // One round trip for a whole batch. A row whose email the owner already has, or
@@ -239,6 +245,7 @@ func (q *Queries) ImportLeads(ctx context.Context, arg ImportLeadsParams) ([]int
 		pq.Array(arg.Messages),
 		pq.Array(arg.LeadValues),
 		pq.Array(arg.Scores),
+		pq.Array(arg.Services),
 	)
 	if err != nil {
 		return nil, err
@@ -449,13 +456,13 @@ func (q *Queries) ListLeadEvents(ctx context.Context, arg ListLeadEventsParams) 
 }
 
 const listLeads = `-- name: ListLeads :many
-SELECT id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at FROM app.leads
+SELECT id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at, service FROM app.leads
 WHERE owner_id = $1
     AND ($2::text = '' OR status = $2::text)
     AND ($3::text = '' OR source = $3::text)
     AND ($4::bigint = 0 OR form_id = $4::bigint)
     AND ($5::date IS NULL OR (follow_up_on <= $5::date AND status NOT IN ('won', 'lost')))
-    AND ($6::text = '' OR name ILIKE $6::text OR email ILIKE $6::text OR company ILIKE $6::text)
+    AND ($6::text = '' OR name ILIKE $6::text OR email ILIKE $6::text OR company ILIKE $6::text OR service ILIKE $6::text)
     AND (
         CASE $7::text WHEN 'score' THEN score WHEN 'due' THEN COALESCE(DATE '2100-01-01' - follow_up_on, 0) ELSE 0 END,
         id
@@ -521,6 +528,7 @@ func (q *Queries) ListLeads(ctx context.Context, arg ListLeadsParams) ([]*AppLea
 			&i.LastContactedAt,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Service,
 		); err != nil {
 			return nil, err
 		}
@@ -536,7 +544,7 @@ func (q *Queries) ListLeads(ctx context.Context, arg ListLeadsParams) ([]*AppLea
 }
 
 const lockLead = `-- name: LockLead :one
-SELECT id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at FROM app.leads WHERE id = $1 AND owner_id = $2 FOR UPDATE
+SELECT id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at, service FROM app.leads WHERE id = $1 AND owner_id = $2 FOR UPDATE
 `
 
 type LockLeadParams struct {
@@ -567,12 +575,13 @@ func (q *Queries) LockLead(ctx context.Context, arg LockLeadParams) (*AppLead, e
 		&i.LastContactedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Service,
 	)
 	return &i, err
 }
 
 const lockLeadByEmail = `-- name: LockLeadByEmail :one
-SELECT id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at FROM app.leads
+SELECT id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at, service FROM app.leads
 WHERE owner_id = $1 AND email <> '' AND lower(email) = lower($2::text)
 FOR UPDATE
 `
@@ -605,6 +614,7 @@ func (q *Queries) LockLeadByEmail(ctx context.Context, arg LockLeadByEmailParams
 		&i.LastContactedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Service,
 	)
 	return &i, err
 }
@@ -613,9 +623,9 @@ const updateLead = `-- name: UpdateLead :one
 UPDATE app.leads
 SET name = $1, email = $2, company = $3, title = $4, phone = $5, website = $6,
     source = $7, campaign = $8, message = $9, status = $10, value = $11, score = $12,
-    follow_up_on = $13, last_contacted_at = $14
-WHERE id = $15 AND owner_id = $16
-RETURNING id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at
+    follow_up_on = $13, last_contacted_at = $14, service = $15
+WHERE id = $16 AND owner_id = $17
+RETURNING id, owner_id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, last_contacted_at, created_at, updated_at, service
 `
 
 type UpdateLeadParams struct {
@@ -633,6 +643,7 @@ type UpdateLeadParams struct {
 	Score           int32
 	FollowUpOn      sql.NullTime
 	LastContactedAt sql.NullTime
+	Service         string
 	ID              int64
 	OwnerID         int64
 }
@@ -653,6 +664,7 @@ func (q *Queries) UpdateLead(ctx context.Context, arg UpdateLeadParams) (*AppLea
 		arg.Score,
 		arg.FollowUpOn,
 		arg.LastContactedAt,
+		arg.Service,
 		arg.ID,
 		arg.OwnerID,
 	)
@@ -677,6 +689,7 @@ func (q *Queries) UpdateLead(ctx context.Context, arg UpdateLeadParams) (*AppLea
 		&i.LastContactedAt,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Service,
 	)
 	return &i, err
 }

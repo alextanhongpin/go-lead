@@ -51,5 +51,13 @@ properties:
   updated_at:
     type: string
     format: date-time
-required: [id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at]
+  services:
+    description: What a visitor must choose one from. Empty when the form does not ask.
+    type: array
+    maxItems: 20
+    items:
+      type: string
+      maxLength: 100
+    example: [Website design, Branding]
+required: [id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, services, views, submissions, created_at, updated_at]
 type: object

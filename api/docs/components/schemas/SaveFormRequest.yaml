@@ -34,5 +34,13 @@ properties:
   active:
     description: An inactive form is 404 for visitors.
     type: boolean
+  services:
+    description: What a visitor must choose one from. Leave it out for a form that does not ask. Blanks and repeats are dropped.
+    type: array
+    maxItems: 20
+    items:
+      type: string
+      maxLength: 100
+    example: [Website design, Branding]
 required: [name, headline, ask_company, ask_title, ask_phone, ask_message, active]
 type: object

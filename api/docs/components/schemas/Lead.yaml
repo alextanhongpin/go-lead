@@ -37,6 +37,11 @@ properties:
   source:
     type: string
     enum: [form, import, referral, event, outbound, other]
+  service:
+    description: What the lead asked for.
+    type: string
+    maxLength: 100
+    example: Website design
   campaign:
     description: Where the lead came from in more detail, such as utm_campaign.
     type: string
@@ -80,5 +85,5 @@ properties:
   updated_at:
     type: string
     format: date-time
-required: [id, form_id, name, email, company, title, phone, website, source, campaign, message, status, value, score, follow_up_on, created_at, updated_at]
+required: [id, form_id, name, email, company, title, phone, website, source, campaign, service, message, status, value, score, follow_up_on, created_at, updated_at]
 type: object

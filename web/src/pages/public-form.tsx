@@ -37,9 +37,14 @@ export function PublicFormPage() {
         (submit.isSuccess ? (
           <div className="public-form" role="status">
             <h1>{form.data.thanks}</h1>
+            {form.data.services.length > 0 && (
+              <button type="button" onClick={() => submit.reset()}>
+                Request something else
+              </button>
+            )}
           </div>
         ) : (
-          <FormView form={form.data} pending={submit.isPending} error={submit.error?.message} onSubmit={(v) => submit.mutate(v)} />
+          <FormView form={form.data} service={params.get("service") ?? ""} pending={submit.isPending} error={submit.error?.message} onSubmit={(v) => submit.mutate(v)} />
         ))}
     </main>
   );

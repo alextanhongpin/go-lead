@@ -64,8 +64,10 @@ type Lead struct {
 	Website  string
 	Source   LeadSource
 	Campaign string
-	Message  string
-	Status   LeadStatus
+	// Service is what the lead asked for.
+	Service string
+	Message string
+	Status  LeadStatus
 	// Value is the estimated deal value in whole currency units.
 	Value int64
 	// Score is set by Normalize; see ScoreLead.
@@ -92,7 +94,7 @@ const (
 // Normalize trims every text field, validates the lead and computes its score.
 // A lead with no name takes its email address as the name.
 func (l *Lead) Normalize() error {
-	for _, f := range []*string{&l.Name, &l.Email, &l.Company, &l.Title, &l.Phone, &l.Website, &l.Campaign, &l.Message} {
+	for _, f := range []*string{&l.Name, &l.Email, &l.Company, &l.Title, &l.Phone, &l.Website, &l.Campaign, &l.Service, &l.Message} {
 		*f = CleanText(*f)
 	}
 	if l.Email != "" {
@@ -109,7 +111,7 @@ func (l *Lead) Normalize() error {
 		return ErrInvalidLeadName
 	}
 	if tooLong(l.Company, MaxLeadTextLength) || tooLong(l.Title, MaxLeadTextLength) ||
-		tooLong(l.Campaign, MaxLeadTextLength) || tooLong(l.Phone, MaxLeadPhoneLength) ||
+		tooLong(l.Campaign, MaxLeadTextLength) || tooLong(l.Service, MaxServiceLength) || tooLong(l.Phone, MaxLeadPhoneLength) ||
 		tooLong(l.Website, MaxLeadWebsiteLength) || tooLong(l.Message, MaxLeadMessageLength) {
 		return ErrInvalidLeadText
 	}
@@ -143,6 +145,7 @@ func (l *Lead) FillBlanks(other Lead) {
 	fill(&l.Phone, other.Phone)
 	fill(&l.Message, other.Message)
 	fill(&l.Campaign, other.Campaign)
+	fill(&l.Service, other.Service)
 }
 
 // CleanText trims s and drops what PostgreSQL cannot store as text: NUL and

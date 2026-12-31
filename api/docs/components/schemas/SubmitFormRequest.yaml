@@ -24,6 +24,11 @@ properties:
     type: string
     maxLength: 5000
     example: We need this by March.
+  service:
+    description: One of the form's services, spelled the same. Required if the form has any.
+    type: string
+    maxLength: 100
+    example: Website design
   campaign:
     type: string
     maxLength: 200
