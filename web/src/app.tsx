@@ -3,7 +3,8 @@ import { Columns3, FileUp, ListFilter, LogOut, Search, SquarePen, Sun } from "lu
 import { lazy, Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet, Route, Routes, useNavigate, useSearchParams } from "react-router";
 import { session } from "./api/client";
-import { useMe } from "./data";
+import { ownerTools } from "./agent-tools";
+import { useMe, useRefreshLeads } from "./data";
 import { Finder } from "./finder";
 import { LeadDrawer } from "./lead-drawer";
 import { NewLead } from "./new-lead";
@@ -11,6 +12,8 @@ import { AuthPage } from "./pages/auth";
 import { LeadsPage } from "./pages/leads";
 import { PublicFormPage } from "./pages/public-form";
 import { TodayPage } from "./pages/today";
+import { useToast } from "./ui";
+import { useTools } from "./webmcp";
 
 const PipelinePage = lazy(() => import("./pages/pipeline"));
 const FormsPage = lazy(() => import("./pages/forms"));
@@ -71,6 +74,25 @@ function Shell() {
   const navigate = useNavigate();
   const me = useMe();
   const leadId = Number(params.get("lead")) || 0;
+  const refresh = useRefreshLeads();
+  const toast = useToast();
+
+  useTools(
+    "owner",
+    ownerTools({
+      changed: (message) => {
+        toast(message);
+        void refresh();
+      },
+      show: (id) => {
+        setPanel(null);
+        setParams((p) => {
+          p.set("lead", String(id));
+          return p;
+        });
+      },
+    }),
+  );
 
   const closeLead = () =>
     setParams(
