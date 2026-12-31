@@ -1,0 +1,25 @@
+# VCS and tooling
+.git
+.github
+.claude
+tags
+
+# Local env and build outputs (never bake secrets into the image)
+.env
+.env.*
+main
+tmp/
+bin/
+
+# Not needed to build the binary
+Dockerfile
+.dockerignore
+compose.yaml
+Makefile*
+*.md
+db/artifacts/
+
+# Built inside the image
+web/node_modules/
+web/dist/*
+!web/dist/.gitkeep

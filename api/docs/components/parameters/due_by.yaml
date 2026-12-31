@@ -1,0 +1,5 @@
+in: query
+name: due_by
+schema:
+  type: string
+description: Only open leads to follow up on or before this date (YYYY-MM-DD).

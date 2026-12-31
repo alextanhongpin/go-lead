@@ -1,0 +1,17 @@
+---
+parameters:
+  - $ref: ../components/parameters/path_slug.yaml
+get:
+  operationId: viewForm
+  summary: Get an active form
+  description: Counts one view.
+  security: []
+  responses:
+    '200':
+      $ref: ../components/responses/PublicFormResponse.yaml
+    '404':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Public

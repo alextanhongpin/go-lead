@@ -1,0 +1,75 @@
+Created 2026-12-31 06:02:50
+-- Request.http --
+POST /leads HTTP/1.1
+Host: example.com
+Authorization: Bearer [REDACTED]
+Content-Length: 50
+Content-Type: application/json
+
+{
+  "name": "Bo",
+  "follow_up_on": "2026-03-14"
+}
+-- Response.http --
+HTTP/1.1 201 Created
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "id": 2,
+    "form_id": 0,
+    "name": "Bo",
+    "email": "",
+    "company": "",
+    "title": "",
+    "phone": "",
+    "website": "",
+    "source": "other",
+    "campaign": "",
+    "message": "",
+    "status": "new",
+    "value": 0,
+    "score": 0,
+    "signals": [
+      {
+        "label": "Work email address",
+        "points": 25,
+        "met": false
+      },
+      {
+        "label": "Decision-maker title",
+        "points": 20,
+        "met": false
+      },
+      {
+        "label": "Company known",
+        "points": 15,
+        "met": false
+      },
+      {
+        "label": "Came to you",
+        "points": 15,
+        "met": false
+      },
+      {
+        "label": "Phone number",
+        "points": 10,
+        "met": false
+      },
+      {
+        "label": "Wrote a real message",
+        "points": 10,
+        "met": false
+      },
+      {
+        "label": "Website known",
+        "points": 5,
+        "met": false
+      }
+    ],
+    "follow_up_on": "2026-03-14",
+    "created_at": "2026-01-02T03:04:05Z",
+    "updated_at": "2026-01-02T03:04:05Z"
+  }
+}

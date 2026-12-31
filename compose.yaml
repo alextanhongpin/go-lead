@@ -1,4 +1,3 @@
----
 services:
   db:
     image: postgres:18.7-alpine3.24
@@ -13,6 +12,33 @@ services:
       - postgres_data:/var/lib/postgresql
       - ./db:/tmp/postgres
       - ./db/artifacts/:/tmp/postgres/artifacts/
+    healthcheck:
+      # $$ defers expansion to the container, which has POSTGRES_* set.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  # Behind a profile so `docker compose up` still starts only the database
+  # (for `go run ./cmd/app` on the host). Start the container with:
+  #   docker compose up --build app   (or: docker compose --profile app up)
+  app:
+    profiles: [app]
+    build: .
+    env_file: .env
+    environment:
+      # Override the host-oriented values in .env for the compose network.
+      PORT: "8080"
+      DATABASE_URL: postgres://$DB_USER:$DB_PASS@db:5432/$DB_NAME?sslmode=disable
+    ports:
+      # Bound to the same host interface as the db (127.0.0.1 by default).
+      - $DB_HOST:${APP_PORT:-8080}:8080
+    depends_on:
+      db:
+        condition: service_healthy
+    # The image's HEALTHCHECK runs `/app -healthcheck`, which probes /healthz.
+    restart: unless-stopped
 
 volumes:
   postgres_data:

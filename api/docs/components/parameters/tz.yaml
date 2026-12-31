@@ -1,0 +1,6 @@
+in: query
+name: tz
+schema:
+  type: string
+  default: UTC
+description: IANA timezone that decides what today is, such as Asia/Singapore.

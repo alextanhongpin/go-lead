@@ -1,0 +1,23 @@
+Created 2026-12-31 06:02:50
+-- Request.http --
+POST /forms HTTP/1.1
+Host: example.com
+Authorization: Bearer [REDACTED]
+Content-Length: 39
+Content-Type: application/json
+
+{
+  "name": "New",
+  "headline": "Hi"
+}
+-- Response.http --
+HTTP/1.1 400 Bad Request
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": {
+    "code": "request/missing_field",
+    "message": "Request body is missing a required field"
+  }
+}

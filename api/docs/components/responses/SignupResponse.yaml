@@ -1,0 +1,11 @@
+---
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        data:
+          $ref: ../schemas/SignupResult.yaml
+      required:
+        - data
+description: The created user and a bearer token

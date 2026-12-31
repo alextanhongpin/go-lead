@@ -1,0 +1,20 @@
+Created 2026-11-30 18:03:20
+-- Request.http --
+GET /me HTTP/1.1
+Host: example.com
+Authorization: Bearer [REDACTED]
+
+-- Response.http --
+HTTP/1.1 200 OK
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "id": 1,
+    "username": "john",
+    "email": "john@mail.com",
+    "created_at": "2026-01-02T03:04:05Z",
+    "updated_at": "2026-01-02T03:04:05Z"
+  }
+}

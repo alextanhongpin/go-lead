@@ -1,0 +1,12 @@
+properties:
+  source:
+    type: string
+    enum: [form, import, referral, event, outbound, other]
+  leads:
+    type: integer
+    format: int64
+  won:
+    type: integer
+    format: int64
+required: [source, leads, won]
+type: object

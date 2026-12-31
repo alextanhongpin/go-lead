@@ -1,0 +1,43 @@
+---
+parameters:
+  - $ref: ../components/parameters/path_id.yaml
+put:
+  operationId: updateForm
+  summary: Replace a form's content
+  description: The public link stays the same.
+  security:
+    - bearerAuth: []
+  requestBody:
+    $ref: ../components/requestBodies/SaveFormRequest.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/FormResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    '404':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Forms
+delete:
+  operationId: deleteForm
+  summary: Delete a form
+  description: Leads that came through it stay.
+  security:
+    - bearerAuth: []
+  responses:
+    '204':
+      description: Done
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    '404':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Forms

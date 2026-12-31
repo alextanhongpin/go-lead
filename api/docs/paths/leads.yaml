@@ -1,0 +1,46 @@
+---
+get:
+  operationId: listLeads
+  summary: List your leads
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: ../components/parameters/q.yaml
+    - $ref: ../components/parameters/status.yaml
+    - $ref: ../components/parameters/source.yaml
+    - $ref: ../components/parameters/form_id.yaml
+    - $ref: ../components/parameters/due_by.yaml
+    - $ref: ../components/parameters/sort.yaml
+    - $ref: ../components/parameters/limit.yaml
+    - $ref: ../components/parameters/cursor.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/LeadListResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Leads
+post:
+  operationId: createLead
+  summary: Add a lead
+  security:
+    - bearerAuth: []
+  requestBody:
+    $ref: ../components/requestBodies/CreateLeadRequest.yaml
+  responses:
+    '201':
+      $ref: ../components/responses/LeadResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    '409':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Leads

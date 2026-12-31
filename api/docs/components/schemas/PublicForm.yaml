@@ -1,0 +1,28 @@
+description: What a visitor needs to render a form.
+properties:
+  headline:
+    type: string
+    maxLength: 200
+    example: Let's talk
+  intro:
+    type: string
+    maxLength: 1000
+    example: Tell us what you need.
+  button_label:
+    type: string
+    maxLength: 40
+    example: Send
+  thanks:
+    type: string
+    maxLength: 500
+    example: Thanks. We'll be in touch shortly.
+  ask_company:
+    type: boolean
+  ask_title:
+    type: boolean
+  ask_phone:
+    type: boolean
+  ask_message:
+    type: boolean
+required: [headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message]
+type: object

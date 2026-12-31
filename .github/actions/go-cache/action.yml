@@ -1,0 +1,49 @@
+name: Go cache
+description: >-
+  Restore the Go module and build caches. Run after actions/setup-go (with
+  cache: false).
+
+inputs:
+  job:
+    description: Build cache namespace; jobs compile different things (race, vet, sqlc).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - id: env
+      shell: bash
+      run: |
+        echo "gomodcache=$(go env GOMODCACHE)" >> "$GITHUB_OUTPUT"
+        echo "gocache=$(go env GOCACHE)" >> "$GITHUB_OUTPUT"
+        echo "goversion=$(go env GOVERSION)" >> "$GITHUB_OUTPUT"
+
+    # Modules are identical for every job, so they share one key. They are
+    # saved right after the download, so a later lint or test failure does not
+    # lose them.
+    - id: modules
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ steps.env.outputs.gomodcache }}
+        key: go-mod-${{ runner.os }}-${{ hashFiles('go.sum', 'tools/go.sum') }}
+        restore-keys: go-mod-${{ runner.os }}-
+
+    - if: steps.modules.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        go mod download
+        go mod download -modfile=tools/go.mod
+
+    - if: steps.modules.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ steps.env.outputs.gomodcache }}
+        key: ${{ steps.modules.outputs.cache-primary-key }}
+
+    # Compiled packages. Saved at the end of the job, only when it succeeds, so
+    # a partial cache is never stored under the key.
+    - uses: actions/cache@v4
+      with:
+        path: ${{ steps.env.outputs.gocache }}
+        key: go-build-${{ inputs.job }}-${{ runner.os }}-${{ steps.env.outputs.goversion }}-${{ hashFiles('go.sum', 'tools/go.sum') }}
+        restore-keys: go-build-${{ inputs.job }}-${{ runner.os }}-${{ steps.env.outputs.goversion }}-

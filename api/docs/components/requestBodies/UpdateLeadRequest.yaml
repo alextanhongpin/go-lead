@@ -1,0 +1,6 @@
+---
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/UpdateLeadRequest.yaml
+required: true

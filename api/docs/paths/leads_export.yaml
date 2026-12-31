@@ -1,0 +1,29 @@
+---
+get:
+  operationId: exportLeads
+  summary: Download leads as CSV
+  description: Takes the same filters as the list.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: ../components/parameters/q.yaml
+    - $ref: ../components/parameters/status.yaml
+    - $ref: ../components/parameters/source.yaml
+    - $ref: ../components/parameters/form_id.yaml
+    - $ref: ../components/parameters/due_by.yaml
+    - $ref: ../components/parameters/sort.yaml
+  responses:
+    '200':
+      description: CSV with a header row
+      content:
+        text/csv:
+          schema:
+            type: string
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/UnauthorizedResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Leads

@@ -1,0 +1,6 @@
+---
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/LeadList.yaml
+description: A page of leads

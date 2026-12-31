@@ -1,0 +1,35 @@
+description: Fields that the form does not ask for are ignored.
+properties:
+  name:
+    type: string
+    maxLength: 200
+    example: Ada Park
+  email:
+    type: string
+    maxLength: 320
+    example: ada@northwind.example
+  company:
+    type: string
+    maxLength: 200
+    example: Northwind
+  title:
+    type: string
+    maxLength: 200
+    example: Head of Operations
+  phone:
+    type: string
+    maxLength: 50
+    example: "+65 5550 0142"
+  message:
+    type: string
+    maxLength: 5000
+    example: We need this by March.
+  campaign:
+    type: string
+    maxLength: 200
+    example: spring-webinar
+  fax:
+    description: A trap for bots. People never see it; a submission that fills it in is dropped.
+    type: string
+required: [email]
+type: object

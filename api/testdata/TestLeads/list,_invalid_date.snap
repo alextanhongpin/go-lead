@@ -1,0 +1,17 @@
+Created 2026-12-31 06:02:50
+-- Request.http --
+GET /leads?due_by=tomorrow HTTP/1.1
+Host: example.com
+Authorization: Bearer [REDACTED]
+
+-- Response.http --
+HTTP/1.1 400 Bad Request
+Connection: close
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": {
+    "code": "request/invalid_date",
+    "message": "Date must be formatted as YYYY-MM-DD"
+  }
+}

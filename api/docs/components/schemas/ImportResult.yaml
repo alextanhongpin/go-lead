@@ -1,0 +1,14 @@
+properties:
+  created:
+    type: integer
+    format: int64
+  duplicates:
+    description: Rows skipped because their email is already a lead, or repeats in the import.
+    type: integer
+    format: int64
+  invalid:
+    type: array
+    items:
+      $ref: InvalidRow.yaml
+required: [created, duplicates, invalid]
+type: object

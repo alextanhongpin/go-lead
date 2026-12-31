@@ -1,0 +1,11 @@
+---
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        error:
+          $ref: ../schemas/Error.yaml
+      required:
+        - error
+description: Error

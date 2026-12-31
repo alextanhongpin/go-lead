@@ -1,0 +1,12 @@
+properties:
+  label:
+    type: string
+    example: Work email address
+  points:
+    type: integer
+    format: int32
+    example: 25
+  met:
+    type: boolean
+required: [label, points, met]
+type: object

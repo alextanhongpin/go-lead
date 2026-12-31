@@ -1,0 +1,18 @@
+properties:
+  code:
+    type: string
+  body:
+    additionalProperties: {}
+    type: object
+  query:
+    additionalProperties: {}
+    type: object
+  path:
+    additionalProperties: {}
+    type: object
+  message:
+    type: string
+required:
+  - code
+  - message
+type: object

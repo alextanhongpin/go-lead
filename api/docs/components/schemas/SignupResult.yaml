@@ -1,0 +1,9 @@
+properties:
+  user:
+    $ref: User.yaml
+  token:
+    $ref: Token.yaml
+required:
+  - user
+  - token
+type: object

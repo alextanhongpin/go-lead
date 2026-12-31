@@ -1,0 +1,8 @@
+---
+description: |
+  Missing or invalid bearer token, or the token's user no longer exists (code `auth/invalid_token`).
+headers:
+  WWW-Authenticate:
+    schema:
+      type: string
+      example: Bearer error="invalid_token"

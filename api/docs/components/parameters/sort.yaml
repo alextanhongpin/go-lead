@@ -1,0 +1,7 @@
+in: query
+name: sort
+schema:
+  type: string
+  enum: [recent, score, due]
+  default: recent
+description: Newest first, highest score first, or oldest follow-up date first.

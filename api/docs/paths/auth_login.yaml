@@ -1,0 +1,21 @@
+---
+post:
+  operationId: login
+  summary: Exchange credentials for a bearer token
+  description: |
+    Every credential failure, an unknown email or a wrong password, returns 401 with the
+    code `auth/invalid_credentials`.
+  security: []
+  requestBody:
+    $ref: ../components/requestBodies/LoginRequest.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/TokenResponse.yaml
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '401':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Auth

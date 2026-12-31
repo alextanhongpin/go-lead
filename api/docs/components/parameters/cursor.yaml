@@ -1,0 +1,6 @@
+in: query
+name: cursor
+schema:
+  type: string
+description: |
+  Opaque cursor from a previous response's next_cursor. Omit it to fetch the first page.

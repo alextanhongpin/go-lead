@@ -1,0 +1,21 @@
+---
+parameters:
+  - $ref: ../components/parameters/path_slug.yaml
+post:
+  operationId: submitForm
+  summary: Submit an active form
+  description: The response is the same whether or not the email was already a lead.
+  security: []
+  requestBody:
+    $ref: ../components/requestBodies/SubmitFormRequest.yaml
+  responses:
+    '204':
+      description: Done
+    '400':
+      $ref: ../components/responses/ErrorResponse.yaml
+    '404':
+      $ref: ../components/responses/ErrorResponse.yaml
+    default:
+      description: ''
+  tags:
+    - Public

@@ -1,0 +1,55 @@
+description: A public capture form. Its page is /f/{slug}.
+properties:
+  id:
+    type: integer
+    format: int64
+  slug:
+    type: string
+  name:
+    description: Internal name; visitors do not see it.
+    type: string
+    maxLength: 100
+    example: Website contact
+  headline:
+    type: string
+    maxLength: 200
+    example: Let's talk
+  intro:
+    type: string
+    maxLength: 1000
+    example: Tell us what you need.
+  button_label:
+    description: 'Defaults to "Send" when empty.'
+    type: string
+    maxLength: 40
+    example: Send
+  thanks:
+    description: Shown after submitting. A default is used when empty.
+    type: string
+    maxLength: 500
+    example: Thanks. We'll be in touch shortly.
+  ask_company:
+    type: boolean
+  ask_title:
+    type: boolean
+  ask_phone:
+    type: boolean
+  ask_message:
+    type: boolean
+  active:
+    description: An inactive form is 404 for visitors.
+    type: boolean
+  views:
+    type: integer
+    format: int64
+  submissions:
+    type: integer
+    format: int64
+  created_at:
+    type: string
+    format: date-time
+  updated_at:
+    type: string
+    format: date-time
+required: [id, slug, name, headline, intro, button_label, thanks, ask_company, ask_title, ask_phone, ask_message, active, views, submissions, created_at, updated_at]
+type: object
