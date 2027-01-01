@@ -74,3 +74,13 @@ func TestParseLogLevel(t *testing.T) {
 		t.Error("want error for unknown level")
 	}
 }
+
+func TestEnvProxyHops(t *testing.T) {
+	for value, want := range map[string]int{"": 0, "0": 0, "1": 1, "10": 10, "-1": -1, "11": -1, "x": -1} {
+		t.Setenv("TEST_ENV_HOPS", value)
+		got, err := envProxyHops("TEST_ENV_HOPS")
+		if (err != nil) != (want == -1) || (err == nil && got != want) {
+			t.Errorf("%q: got %d, %v, want %d", value, got, err, want)
+		}
+	}
+}

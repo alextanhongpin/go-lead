@@ -73,7 +73,7 @@ func formUsecase() *usecasemock.FormUsecase {
 
 func formMux(uc api.FormUsecase) *http.ServeMux {
 	mux := http.NewServeMux()
-	api.NewFormHandler(uc, nil).Register(mux, requireAuth())
+	api.NewFormHandler(uc, nil).Register(mux, requireAuth(), api.NewRateLimiter(0))
 	return mux
 }
 

@@ -14,9 +14,10 @@
   | `DATABASE_URL` | yes | (none) | `[main.go:main]` |
   | `JWT_SECRET` | yes, at least 32 bytes | (none) | `[main.go:main]` -> `adapter.NewJWTIssuer` |
   | `JWT_TTL` | no | `15m` (`adapter.DefaultTokenTTL`) | `[main.go:envDuration]`; a `time.ParseDuration` value in (0, 24h] |
+  | `TRUSTED_PROXY_HOPS` | no | `0` | `[main.go:envProxyHops]` -> `api.NewRateLimiter`; 0 to 10 |
   | `DB_MAX_OPEN_CONNS` | no | `25` (`[main.go:defaultMaxOpenConns]`) | `[main.go:envInt]` |
 - HTTP routes (`[main.go:newHandler]`). The API is mounted under `/api/`, so its paths cannot collide with the frontend's:
-  - `POST /auth/signup` and `POST /auth/login` from `api.NewAuthHandler(authUC, logger).Register(mux)`.
+  - `POST /auth/signup` and `POST /auth/login` from `api.NewAuthHandler(authUC, logger).Register(mux, limiter)`.
   - `GET /me` and `DELETE /me` from `api.NewMeHandler(users, logger).Register(mux, api.RequireAuth(secret, adapter.TokenIssuerName))`. Both handlers are defined in the `api` package, not here.
   - `/leads`, `/stats`, `/forms` and `/public/forms` from `api.NewLeadHandler` and `api.NewFormHandler`. Their repositories share the Postgres adapter's `*dbtx.DB`, so a submission and its lead are one transaction.
   - Outside the prefix, `GET /` -> `web.Handler()`, the embedded frontend.
@@ -32,6 +33,7 @@
 - One `adapter.PasswordHasher` (bcrypt default cost, 4 concurrent operations) is shared by signup, login and `CreateUser`, so the cap covers all public bcrypt work (`[main.go:main]`).
 - `DB_MAX_OPEN_CONNS` must parse as an integer greater than 0. A non-integer, zero or negative value is fatal (`[main.go:envInt]` returns `strconv.ErrRange` for `n <= 0`).
 - Startup order is fixed: env validation, then `db.Migrate(dsn)`, then `sql.Open`, then a 5s `PingContext`, then route registration, then listen. Any failure along the way is fatal (`[main.go:main]`).
+- `TRUSTED_PROXY_HOPS` must be an integer from 0 to 10; anything else is fatal.
 - Pool settings: `SetMaxOpenConns` and `SetMaxIdleConns` both equal `DB_MAX_OPEN_CONNS`, `ConnMaxLifetime` is 30m and `ConnMaxIdleTime` is 5m (`[main.go:main]`).
 - The `-healthcheck` path exits before reading `DATABASE_URL` or `JWT_SECRET`, but after `LOG_LEVEL` is parsed, so an invalid `LOG_LEVEL` also fails the probe (`[main.go:main]`).
 - `/docs/` assets come from the embedded `api.Docs` FS (subdirectory `gen`). They are produced by `make openapi` (`../bundle/README.md`) and must exist when the binary is built.

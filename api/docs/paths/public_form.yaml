@@ -11,6 +11,8 @@ get:
       $ref: ../components/responses/PublicFormResponse.yaml
     '404':
       $ref: ../components/responses/ErrorResponse.yaml
+    '429':
+      $ref: ../components/responses/TooManyRequestsResponse.yaml
     default:
       description: ''
   tags:

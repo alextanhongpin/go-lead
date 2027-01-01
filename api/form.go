@@ -36,14 +36,14 @@ func NewFormHandler(forms FormUsecase, logger *slog.Logger) *FormHandler {
 }
 
 // Register mounts the owner's form routes behind requireAuth, and the two
-// /public routes that visitors use.
-func (h *FormHandler) Register(mux *http.ServeMux, requireAuth Middleware) {
+// rate limited /public routes that visitors use.
+func (h *FormHandler) Register(mux *http.ServeMux, requireAuth Middleware, limiter *RateLimiter) {
 	mux.Handle("GET /forms", requireAuth(h.owned(h.listForms)))
 	mux.Handle("POST /forms", requireAuth(h.owned(h.createForm)))
 	mux.Handle("PUT /forms/{id}", requireAuth(h.owned(h.updateForm)))
 	mux.Handle("DELETE /forms/{id}", requireAuth(h.owned(h.deleteForm)))
-	mux.HandleFunc("GET /public/forms/{slug}", h.viewForm)
-	mux.HandleFunc("POST /public/forms/{slug}/submissions", h.submitForm)
+	mux.Handle("GET /public/forms/{slug}", limiter.Limit(viewFormLimit)(http.HandlerFunc(h.viewForm)))
+	mux.Handle("POST /public/forms/{slug}/submissions", limiter.Limit(submitFormLimit)(http.HandlerFunc(h.submitForm)))
 }
 
 func (h *FormHandler) listForms(w http.ResponseWriter, r *http.Request, ownerID int64) error {

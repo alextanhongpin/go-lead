@@ -792,6 +792,19 @@ export interface components {
                 };
             };
         };
+        /** @description Too many requests from one network address (code `request/too_many`). */
+        TooManyRequestsResponse: {
+            headers: {
+                /** @description Seconds until the next request is accepted. */
+                "Retry-After"?: number;
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    error: components["schemas"]["Error"];
+                };
+            };
+        };
         /** @description A bearer token */
         TokenResponse: {
             headers: {
@@ -998,6 +1011,7 @@ export interface operations {
             201: components["responses"]["SignupResponse"];
             400: components["responses"]["ErrorResponse"];
             409: components["responses"]["ErrorResponse"];
+            429: components["responses"]["TooManyRequestsResponse"];
             default: {
                 headers: {
                     [name: string]: unknown;
@@ -1018,6 +1032,7 @@ export interface operations {
             200: components["responses"]["TokenResponse"];
             400: components["responses"]["ErrorResponse"];
             401: components["responses"]["ErrorResponse"];
+            429: components["responses"]["TooManyRequestsResponse"];
             default: {
                 headers: {
                     [name: string]: unknown;
@@ -1450,6 +1465,7 @@ export interface operations {
         responses: {
             200: components["responses"]["PublicFormResponse"];
             404: components["responses"]["ErrorResponse"];
+            429: components["responses"]["TooManyRequestsResponse"];
             default: {
                 headers: {
                     [name: string]: unknown;
@@ -1479,6 +1495,7 @@ export interface operations {
             };
             400: components["responses"]["ErrorResponse"];
             404: components["responses"]["ErrorResponse"];
+            429: components["responses"]["TooManyRequestsResponse"];
             default: {
                 headers: {
                     [name: string]: unknown;
