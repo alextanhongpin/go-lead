@@ -64,6 +64,11 @@ type SignupConflict struct {
 	Error Error `json:"error"`
 }
 
+// SignupTooManyRequests is the 429 response body of [AuthResource.Signup].
+type SignupTooManyRequests struct {
+	Error Error `json:"error"`
+}
+
 type LoginRequest struct {
 	// Matched case-insensitively.
 	Email string `json:"email"`
@@ -83,6 +88,11 @@ type LoginBadRequest struct {
 
 // LoginUnauthorized is the 401 response body of [AuthResource.Login].
 type LoginUnauthorized struct {
+	Error Error `json:"error"`
+}
+
+// LoginTooManyRequests is the 429 response body of [AuthResource.Login].
+type LoginTooManyRequests struct {
 	Error Error `json:"error"`
 }
 
@@ -598,6 +608,12 @@ type ViewFormNotFound struct {
 	Error Error `json:"error"`
 }
 
+// ViewFormTooManyRequests is the 429 response body of
+// [PublicResource.ViewForm].
+type ViewFormTooManyRequests struct {
+	Error Error `json:"error"`
+}
+
 // SubmitFormRequest Fields that the form does not ask for are ignored.
 type SubmitFormRequest struct {
 	Name    *string `json:"name,omitempty"`
@@ -622,5 +638,11 @@ type SubmitFormBadRequest struct {
 
 // SubmitFormNotFound is the 404 response body of [PublicResource.SubmitForm].
 type SubmitFormNotFound struct {
+	Error Error `json:"error"`
+}
+
+// SubmitFormTooManyRequests is the 429 response body of
+// [PublicResource.SubmitForm].
+type SubmitFormTooManyRequests struct {
 	Error Error `json:"error"`
 }

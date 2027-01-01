@@ -10,7 +10,7 @@ Go package `api`: the HTTP layer for the OpenAPI spec in `api/docs`. It decodes 
 
 - [`embed.go:Docs`] `var Docs embed.FS` holding `gen/index.html`, `gen/openapi.json` and `gen/openapi.yaml`.
 - [`auth.go:AuthUsecase`] Interface the auth handlers depend on: `Signup(ctx, usecase.CreateUserRequest) (*usecase.SignupResult, error)` and `Login(ctx, usecase.LoginRequest) (*domain.Token, error)`. `*usecase.AuthUsecase` and `*usecasemock.AuthUsecase` satisfy it.
-- [`auth.go:NewAuthHandler`] `func NewAuthHandler(auth AuthUsecase, logger *slog.Logger) *AuthHandler`. [`auth.go:AuthHandler.Register`] `Register(mux *http.ServeMux)` mounts the public routes.
+- [`auth.go:NewAuthHandler`] `func NewAuthHandler(auth AuthUsecase, logger *slog.Logger) *AuthHandler`. [`auth.go:AuthHandler.Register`] `Register(mux *http.ServeMux, limiter *RateLimiter)` mounts the public routes.
 - [`me.go:UserUsecase`] Interface the `/me` handlers depend on: `FindUser(ctx, int64) (*domain.User, error)` and `DeleteUser(ctx, int64) error`. `*usecase.UserUsecase` and `*usecasemock.UserUsecase` satisfy it.
 - [`me.go:NewMeHandler`] `func NewMeHandler(users UserUsecase, logger *slog.Logger) *MeHandler`. [`me.go:MeHandler.Register`] `Register(mux *http.ServeMux, requireAuth Middleware)` mounts the protected routes behind the given middleware.
 
@@ -23,7 +23,7 @@ Go package `api`: the HTTP layer for the OpenAPI spec in `api/docs`. It decodes 
 
   `Token` is `{access_token, token_type: "Bearer", expires_in}` with `expires_in` in seconds.
 - [`lead.go:LeadUsecase`, `form.go:FormUsecase`] Interfaces the lead and form handlers depend on. `*usecase.LeadUsecase`, `*usecase.FormUsecase` and their mocks satisfy them.
-- [`lead.go:NewLeadHandler`, `form.go:NewFormHandler`] Return handlers whose `Register(mux, requireAuth)` mounts the routes below. Paths are relative to the `/api` prefix that `cmd/app` adds; the spec in `api/docs` has the request and response schemas.
+- [`lead.go:NewLeadHandler`, `form.go:NewFormHandler`] Return handlers whose `Register(mux, requireAuth)` (forms also take the `*RateLimiter`) mounts the routes below. Paths are relative to the `/api` prefix that `cmd/app` adds; the spec in `api/docs` has the request and response schemas.
 
   | Route | Response | Auth |
   |---|---|---|
@@ -44,6 +44,7 @@ Go package `api`: the HTTP layer for the OpenAPI spec in `api/docs`. It decodes 
 
 - [`middleware.go:Middleware`] `type Middleware = func(http.Handler) http.Handler`.
 - [`middleware.go:RequireAuth`] `func RequireAuth(secret []byte, issuer string) Middleware`. [`middleware.go:OptionalAuth`] Same signature; lets requests with no bearer token through anonymously (no route uses it now). Wrapped handlers read the caller with `api.UserID(ctx)`. Rejection is logged with a fixed reason; successful auth calls `api.SetUserID`.
+- [`ratelimit.go:NewRateLimiter`] `func NewRateLimiter(proxyHops int) *RateLimiter`. `Limit(Limit) Middleware` counts per client; the limits of the public routes are at the top of the file.
 - [`authctx.go:UserID`, `authctx.go:WithUserID`] Carries the authenticated user id through request context.
 - [`health.go:HealthHandler`] `func HealthHandler(p Pinger, timeout time.Duration) http.Handler`; `Pinger` is `PingContext(ctx) error`, satisfied by `*sql.DB`. Responds with 200 `{"status":"ok"}` or 503 `{"status":"unavailable"}` based on a database ping. Mounted by `cmd/app` at `GET /healthz`.
 - [`requestlog.go:RequestLogMiddleware`] `func RequestLogMiddleware(logger *slog.Logger) func(http.Handler) http.Handler`. Root middleware logging one structured line per request, managing `X-Request-Id` (`RequestIDHeader`).
@@ -63,7 +64,9 @@ Go package `api`: the HTTP layer for the OpenAPI spec in `api/docs`. It decodes 
 - [`auth.go:AuthHandler.Login`] Missing email/password returns 401 `auth/invalid_credentials`.
 - [`base.go:ownerHandler.owned`] Passes the caller's id to every lead and form handler. Ownership is enforced in SQL: another user's lead or form is **404, never 403** (`lead/not_found`, `form/not_found`).
 - [`lead.go:safeCell`] Export puts `'` before a cell that a spreadsheet would run as a formula, because form answers come from strangers.
-- [`form.go:FormHandler.submitForm`] A submission with the hidden `fax` field filled in gets the usual 204 and is dropped. Bodies are limited to 64 KB. There is no rate limit: put one in front of `/api/public/` before you expose it widely.
+- [`form.go:FormHandler.submitForm`] A submission with the hidden `fax` field filled in gets the usual 204 and is dropped. Bodies are limited to 64 KB. Rate limited.
+- [`ratelimit.go:RateLimiter`] A request over the limit gets 429 `request/too_many` with `Retry-After`, before its body is read. Refused requests do not extend the wait. Counts are in memory, per instance and for at most 100,000 clients per limit.
+- [`ratelimit.go:RateLimiter.client`] `X-Forwarded-For` is trusted only for the last `proxyHops` entries; with 0 it is ignored, and the first request that has it logs a warning.
 - [`form.go:FormHandler.viewForm`] A public form never exposes its owner, internal name or counters. A closed form is 404.
 - [`pagination.go:PageRequest`, `pagination.go:NextPage`] Handlers handle cursor decoding and pagination logic here; usecases receive a plain `afterID` and a fetch size of `limit+1`, the extra row showing whether another page exists.
 - [`requestlog.go:validRequestID`] An incoming `X-Request-Id` is reused only if it is 1-128 characters of `[A-Za-z0-9._-]`; otherwise a new one is generated.

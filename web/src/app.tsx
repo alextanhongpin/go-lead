@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Columns3, FileUp, ListFilter, LogOut, Search, SquarePen, Sun } from "lucide-react";
+import { Columns3, Compass, FileUp, ListFilter, LogOut, Search, SquarePen, Sun } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet, Route, Routes, useNavigate, useSearchParams } from "react-router";
 import { session } from "./api/client";
@@ -18,6 +18,8 @@ import { useTools } from "./webmcp";
 const PipelinePage = lazy(() => import("./pages/pipeline"));
 const FormsPage = lazy(() => import("./pages/forms"));
 const ImportPage = lazy(() => import("./pages/import"));
+const GuidePage = lazy(() => import("./pages/guide"));
+const TutorialPage = lazy(() => import("./pages/guide").then((m) => ({ default: m.TutorialPage })));
 
 export function App() {
   return (
@@ -48,6 +50,8 @@ function Private() {
         <Route path="pipeline" element={<PipelinePage />} />
         <Route path="forms/:id?" element={<FormsPage />} />
         <Route path="import" element={<ImportPage />} />
+        <Route path="guide" element={<GuidePage />} />
+        <Route path="guide/tutorial" element={<TutorialPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
@@ -60,6 +64,7 @@ const NAV = [
   { to: "/pipeline", label: "Pipeline", icon: Columns3 },
   { to: "/forms", label: "Forms", icon: SquarePen },
   { to: "/import", label: "Import", icon: FileUp },
+  { to: "/guide", label: "Guide", icon: Compass },
 ];
 
 /** True while the user types somewhere or a dialog is open. */

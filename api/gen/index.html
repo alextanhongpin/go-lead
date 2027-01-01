@@ -50,6 +50,9 @@
           },
           "409": {
             "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
           }
         },
         "tags": [
@@ -78,6 +81,9 @@
           },
           "401": {
             "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
           }
         },
         "tags": [
@@ -674,6 +680,9 @@
           },
           "404": {
             "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
           }
         },
         "tags": [
@@ -707,6 +716,9 @@
           },
           "404": {
             "$ref": "#/components/responses/ErrorResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
           }
         },
         "tags": [
@@ -1851,6 +1863,33 @@
           }
         },
         "description": "Error"
+      },
+      "TooManyRequestsResponse": {
+        "description": "Too many requests from one network address (code `request/too_many`).",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds until the next request is accepted.",
+            "schema": {
+              "type": "integer",
+              "example": 30
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              },
+              "required": [
+                "error"
+              ]
+            }
+          }
+        }
       },
       "TokenResponse": {
         "content": {

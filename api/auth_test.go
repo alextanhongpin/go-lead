@@ -24,7 +24,7 @@ var token = domain.Token{AccessToken: "a.b.c", TokenType: "Bearer", ExpiresIn: 9
 
 func authMux(uc api.AuthUsecase) *http.ServeMux {
 	mux := http.NewServeMux()
-	api.NewAuthHandler(uc, nil).Register(mux)
+	api.NewAuthHandler(uc, nil).Register(mux, api.NewRateLimiter(0))
 	return mux
 }
 

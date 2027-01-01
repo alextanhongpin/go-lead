@@ -66,6 +66,11 @@ func main() {
 		fatal(logger, "invalid DB_MAX_OPEN_CONNS", "error", err)
 	}
 
+	proxyHops, err := envProxyHops("TRUSTED_PROXY_HOPS")
+	if err != nil {
+		fatal(logger, "invalid TRUSTED_PROXY_HOPS", "error", err)
+	}
+
 	if err := db.Migrate(dsn); err != nil {
 		fatal(logger, "failed to migrate", "error", err)
 	}
@@ -93,7 +98,7 @@ func main() {
 		fatal(logger, "failed to create password hasher", "error", err)
 	}
 
-	handler, err := newHandler(conn, []byte(jwtSecret), issuer, hasher, logger)
+	handler, err := newHandler(conn, []byte(jwtSecret), issuer, hasher, api.NewRateLimiter(proxyHops), logger)
 	if err != nil {
 		fatal(logger, "failed to load docs", "error", err)
 	}
@@ -107,7 +112,7 @@ func main() {
 // newHandler wires storage, usecases and API handlers on conn and returns the
 // server's root handler. It is separate from main so that the end-to-end test
 // runs the same wiring.
-func newHandler(conn *sql.DB, jwtSecret []byte, issuer *adapter.JWTIssuer, hasher *adapter.PasswordHasher, logger *slog.Logger) (http.Handler, error) {
+func newHandler(conn *sql.DB, jwtSecret []byte, issuer *adapter.JWTIssuer, hasher *adapter.PasswordHasher, limiter *api.RateLimiter, logger *slog.Logger) (http.Handler, error) {
 	repo := storage.NewPostgres(conn)
 	users := usecase.NewUserUsecase(repo, hasher)
 	authUC := usecase.NewAuthUsecase(users, repo, hasher, issuer)
@@ -119,10 +124,10 @@ func newHandler(conn *sql.DB, jwtSecret []byte, issuer *adapter.JWTIssuer, hashe
 	logRequests := api.RequestLogMiddleware(logger)
 
 	routes := http.NewServeMux()
-	api.NewAuthHandler(authUC, logger).Register(routes)
+	api.NewAuthHandler(authUC, logger).Register(routes, limiter)
 	api.NewMeHandler(users, logger).Register(routes, requireAuth)
 	api.NewLeadHandler(leads, logger).Register(routes, requireAuth)
-	api.NewFormHandler(forms, logger).Register(routes, requireAuth)
+	api.NewFormHandler(forms, logger).Register(routes, requireAuth, limiter)
 
 	site := http.NewServeMux()
 	site.Handle("GET /healthz", api.HealthHandler(conn, 2*time.Second))
@@ -180,6 +185,23 @@ func envInt(key string, fallback int) (int, error) {
 		return 0, err
 	}
 	if n <= 0 {
+		return 0, strconv.ErrRange
+	}
+	return n, nil
+}
+
+// envProxyHops reads how many reverse proxies are in front of the server; unset
+// is none.
+func envProxyHops(key string) (int, error) {
+	v := os.Getenv(key)
+	if v == "" {
+		return 0, nil
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil {
+		return 0, err
+	}
+	if n < 0 || n > 10 {
 		return 0, strconv.ErrRange
 	}
 	return n, nil

@@ -12,6 +12,7 @@ import (
 
 	"github.com/alextanhongpin/dbtx/testing/dbtest"
 	"github.com/alextanhongpin/go-lead/adapter"
+	"github.com/alextanhongpin/go-lead/api"
 	"github.com/alextanhongpin/go-lead/db"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -33,7 +34,7 @@ func TestEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	handler, err := newHandler(pg.DB(t), secret, issuer, hasher, slog.New(slog.DiscardHandler))
+	handler, err := newHandler(pg.DB(t), secret, issuer, hasher, api.NewRateLimiter(0), slog.New(slog.DiscardHandler))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -199,6 +200,28 @@ func TestEndToEnd(t *testing.T) {
 	if len(leads.Data) != 0 {
 		t.Errorf("GET /leads as another user: got %+v", leads.Data)
 	}
+
+	// A visitor who keeps sending is stopped, whatever they send; the owner is not.
+	spam := 0
+	for spam < 20 {
+		resp, err := srv.Client().Post(srv.URL+public+"/submissions", "application/json", strings.NewReader(`{"email":"bad"}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = resp.Body.Close()
+		if resp.StatusCode == http.StatusTooManyRequests {
+			if resp.Header.Get("Retry-After") == "" {
+				t.Error("429 without Retry-After")
+			}
+			break
+		}
+		spam++
+	}
+	if spam == 20 {
+		t.Error("20 submissions in a row were not limited")
+	}
+	call("GET", public, "", "", http.StatusOK, nil)
+	call("GET", "/api/leads", owner, "", http.StatusOK, nil)
 
 	// Deleting the account deletes its data, and its token stops working.
 	call("DELETE", "/api/me", owner, "", http.StatusNoContent, nil)

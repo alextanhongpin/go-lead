@@ -10,11 +10,12 @@ import (
 )
 
 var (
-	ErrInvalidJSON  = cause.New(codes.BadRequest, "request/invalid_json", "Request body must be valid JSON")
-	ErrMissingField = cause.New(codes.BadRequest, "request/missing_field", "Request body is missing a required field")
-	ErrInvalidID    = cause.New(codes.BadRequest, "request/invalid_id", "Path parameter id must be an integer")
-	ErrInvalidDate  = cause.New(codes.BadRequest, "request/invalid_date", "Date must be formatted as YYYY-MM-DD")
-	ErrInvalidQuery = cause.New(codes.BadRequest, "request/invalid_query", "Query parameter is invalid")
+	ErrInvalidJSON     = cause.New(codes.BadRequest, "request/invalid_json", "Request body must be valid JSON")
+	ErrMissingField    = cause.New(codes.BadRequest, "request/missing_field", "Request body is missing a required field")
+	ErrInvalidID       = cause.New(codes.BadRequest, "request/invalid_id", "Path parameter id must be an integer")
+	ErrInvalidDate     = cause.New(codes.BadRequest, "request/invalid_date", "Date must be formatted as YYYY-MM-DD")
+	ErrTooManyRequests = cause.New(codes.TooManyRequests, "request/too_many", "Too many attempts. Wait a few minutes and try again.")
+	ErrInvalidQuery    = cause.New(codes.BadRequest, "request/invalid_query", "Query parameter is invalid")
 )
 
 // data is the single-resource response envelope: {"data": ...}.

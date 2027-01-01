@@ -6,6 +6,7 @@ A lead generation tool: publish a form, get scored leads, and follow up on time.
 - **Capture**: forms with a public link and an embed code, a campaign tag per link, and view and answer counts. CSV import with column matching and duplicate detection.
 - **Prioritise**: every lead gets a score out of 100, and the lead shows which rules gave the points.
 - **Follow up**: the Today page lists who is due and which new leads are best. Logging a call can set the next date in the same step.
+- **Guide**: seven habits for getting more leads, each next to your own numbers, and a tutorial that follows one request from stranger to customer.
 - **AI agents**: in a browser with [WebMCP](https://github.com/webmachinelearning/webmcp), an agent can find and update your leads, and a visitor's agent can fill in a request page. See [`web/README.md`](web/README.md#agent-tools).
 - **Pipeline**: six stages on a drag-and-drop board, with the value of each stage.
 
@@ -22,7 +23,8 @@ make seed              # in another terminal, optional demo data: dev@example.co
 
 ## Before you put it on the internet
 
-- There is no rate limiting. Put one in front of `/api/public/`, `/api/auth/` at least.
+- Set `TRUSTED_PROXY_HOPS` to the number of reverse proxies in front of the server, usually 1. Otherwise all visitors look like one and share a rate limit.
+- The rate limits below are per network address and in memory: several instances each count for themselves, and a botnet gets one limit per address. If that is not enough, add a limit at the proxy.
 - Anyone can sign up. Each account sees only its own leads; there are no shared teams.
 - Forms have a hidden field against simple bots, and no captcha.
 - Nothing sends email: a new submission shows up in the app only.
@@ -106,6 +108,7 @@ Layering: `cmd/app` → `api` → `usecase` → `domain` ← `db/storage` → `d
 | `JWT_TTL` | `15m` | Access token lifetime, a Go duration greater than 0 and at most `24h` |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`; logs are JSON on stderr |
 | `PORT` | `8080` | |
+| `TRUSTED_PROXY_HOPS` | `0` | Reverse proxies in front of the server, 0 to 10. Decides which `X-Forwarded-For` entry is the visitor; 0 ignores the header |
 | `DB_MAX_OPEN_CONNS` | `25` | Max open and idle connections; must be a positive integer |
 
 See [`env.sample`](./env.sample) for a complete local `.env`.
@@ -139,7 +142,8 @@ See [`env.sample`](./env.sample) for a complete local `.env`.
 - [`api`, `usecase`] Rejected bearer tokens are logged at warn with a fixed `reason` (`missing`, `expired`, `malformed_or_bad_signature`, `bad_issuer_or_missing_exp`, `bad_subject`, or `invalid` for anything else); login failures log `unknown_user` or `wrong_password` (the client still sees one 401). `usecase` and `api` log through `slog.Default()`, which `cmd/app` sets.
 - [`cmd/app`] `/docs/` is served from files embedded at build time, so rebuild the binary after regenerating `api/gen` (`make openapi`).
 - [`domain`] Username is 1–32 characters (runes); password is 8–72 bytes (bcrypt's input limit).
-- [`usecase`, `adapter`] Login returns one `auth/invalid_credentials` error for an unknown email and a wrong password, and runs bcrypt against a dummy hash for unknown emails. At most 4 bcrypt operations run at once in `adapter.PasswordHasher`. There is no rate limiting in v1; signup's 409 still reveals which emails are registered.
+- [`usecase`, `adapter`] Login returns one `auth/invalid_credentials` error for an unknown email and a wrong password, and runs bcrypt against a dummy hash for unknown emails. At most 4 bcrypt operations run at once in `adapter.PasswordHasher`. Signup's 409 still reveals which emails are registered.
+- [`api`] The public routes are limited per network address (an IPv4 address or IPv6 /64) and answer 429 `request/too_many` with `Retry-After` above that: signup 5 at once, then one per 2 minutes; login and form submissions 10 at once, then one per 30 seconds each; form views 60 at once, then one per second.
 - [`api`] Tokens are accepted only if HS256, signed with `JWT_SECRET`, unexpired with `exp` present, `iss` = `go-lead` and `sub` a positive int64. No route lists users or returns another user's email.
 - [`usecase`, `db/storage`, `db`] Ownership of leads and forms is enforced only in SQL predicates (`WHERE id = $1 AND owner_id = $2`). A row that is not the caller's is 404, never 403.
 - [`usecase`, `db`] An owner has at most one lead per email address (case-insensitive). A repeated form submission is added to that lead's timeline and never overwrites its details.

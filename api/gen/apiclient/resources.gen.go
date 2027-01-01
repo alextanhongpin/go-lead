@@ -24,7 +24,8 @@ type SignupParams struct {
 // Create an account.
 //
 // A declared error response returns an [APIError] whose Value is
-// *SignupBadRequest (400) or *SignupConflict (409).
+// *SignupBadRequest (400), *SignupConflict (409) or *SignupTooManyRequests
+// (429).
 func (resource *AuthResource) Signup(ctx context.Context, input *SignupParams, requestOptions ...RequestOption) (*Response[SignupResponse], error) {
 	if resource == nil || resource.client == nil {
 		return nil, errors.New("signup: client is required")
@@ -53,6 +54,8 @@ func (resource *AuthResource) Signup(ctx context.Context, input *SignupParams, r
 		decodeErrorValue[SignupBadRequest](apiError)
 	case 409:
 		decodeErrorValue[SignupConflict](apiError)
+	case 429:
+		decodeErrorValue[SignupTooManyRequests](apiError)
 	default:
 	}
 	return nil, apiError
@@ -68,7 +71,8 @@ type LoginParams struct {
 // Exchange credentials for a bearer token.
 //
 // A declared error response returns an [APIError] whose Value is
-// *LoginBadRequest (400) or *LoginUnauthorized (401).
+// *LoginBadRequest (400), *LoginUnauthorized (401) or *LoginTooManyRequests
+// (429).
 func (resource *AuthResource) Login(ctx context.Context, input *LoginParams, requestOptions ...RequestOption) (*Response[LoginResponse], error) {
 	if resource == nil || resource.client == nil {
 		return nil, errors.New("login: client is required")
@@ -97,6 +101,8 @@ func (resource *AuthResource) Login(ctx context.Context, input *LoginParams, req
 		decodeErrorValue[LoginBadRequest](apiError)
 	case 401:
 		decodeErrorValue[LoginUnauthorized](apiError)
+	case 429:
+		decodeErrorValue[LoginTooManyRequests](apiError)
 	default:
 	}
 	return nil, apiError
@@ -1004,7 +1010,7 @@ type ViewFormParams struct {
 // Get an active form.
 //
 // A declared error response returns an [APIError] whose Value is
-// *ViewFormNotFound (404).
+// *ViewFormNotFound (404) or *ViewFormTooManyRequests (429).
 func (resource *PublicResource) ViewForm(ctx context.Context, input *ViewFormParams, requestOptions ...RequestOption) (*Response[ViewFormResponse], error) {
 	if resource == nil || resource.client == nil {
 		return nil, errors.New("viewForm: client is required")
@@ -1033,6 +1039,8 @@ func (resource *PublicResource) ViewForm(ctx context.Context, input *ViewFormPar
 	switch response.StatusCode {
 	case 404:
 		decodeErrorValue[ViewFormNotFound](apiError)
+	case 429:
+		decodeErrorValue[ViewFormTooManyRequests](apiError)
 	default:
 	}
 	return nil, apiError
@@ -1050,7 +1058,8 @@ type SubmitFormParams struct {
 // Submit an active form.
 //
 // A declared error response returns an [APIError] whose Value is
-// *SubmitFormBadRequest (400) or *SubmitFormNotFound (404).
+// *SubmitFormBadRequest (400), *SubmitFormNotFound (404) or
+// *SubmitFormTooManyRequests (429).
 func (resource *PublicResource) SubmitForm(ctx context.Context, input *SubmitFormParams, requestOptions ...RequestOption) (*Response[struct{}], error) {
 	if resource == nil || resource.client == nil {
 		return nil, errors.New("submitForm: client is required")
@@ -1081,6 +1090,8 @@ func (resource *PublicResource) SubmitForm(ctx context.Context, input *SubmitFor
 		decodeErrorValue[SubmitFormBadRequest](apiError)
 	case 404:
 		decodeErrorValue[SubmitFormNotFound](apiError)
+	case 429:
+		decodeErrorValue[SubmitFormTooManyRequests](apiError)
 	default:
 	}
 	return nil, apiError

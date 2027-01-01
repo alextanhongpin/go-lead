@@ -15,15 +15,15 @@ The Leadline frontend, and Go package `web` (`web.go`), which embeds its build (
 | `src/form-view.tsx` | A capture form, for visitors and for the editor's preview |
 | `src/webmcp.ts` | Registers tools with the browser; the only file that knows the WebMCP API |
 | `src/agent-tools.ts` | The tools that agents can call |
-| `src/ui.tsx`, `src/lib/` | Shared components; CSV and formatting functions, with tests |
+| `src/ui.tsx`, `src/lib/` | Shared components; CSV, formatting and advice functions, with tests |
 
 ## Interface
 
 - [`web.go:Handler`] `func Handler() (http.Handler, error)`: serves the build. A path that is not a file gets `index.html`, because the frontend does its own routing.
-- Pages: `/` (today), `/leads`, `/pipeline`, `/forms`, `/forms/{id}`, `/import`, and the public `/f/{slug}`. `?lead={id}` opens a lead over any page, and the filters of `/leads` are in its URL.
+- Pages: `/` (today), `/leads`, `/pipeline`, `/forms`, `/forms/{id}`, `/import`, `/guide` (how to get more leads), `/guide/tutorial`, and the public `/f/{slug}`. `?lead={id}` opens a lead over any page, and the filters of `/leads` are in its URL.
 - `/f/{slug}` asks visitors to pick a service if the form has any; `?service=Branding` selects one at first.
 - `/f/{slug}?campaign=x` (or `utm_campaign`) records where a visitor came from.
-- Shortcuts: `Ctrl/⌘ K` find, `N` new lead, `/` search in Leads, `1`-`5` pages, `Ctrl/⌘ Enter` log an entry.
+- Shortcuts: `Ctrl/⌘ K` find, `N` new lead, `/` search in Leads, `1`-`6` pages, `Ctrl/⌘ Enter` log an entry.
 
 ### Agent tools
 
@@ -44,6 +44,7 @@ The Leadline frontend, and Go package `web` (`web.go`), which embeds its build (
 - [`web.go`] Without a build, pages answer 404 with a hint. `dist/.gitkeep` is committed so that the package compiles; Vite copies it from `public/`.
 - [`src/api/client.ts`] The access token is in `localStorage`. A 401 on a signed-in request ends the session; there is no refresh token.
 - [`src/pages/public-form.tsx`] Loads its form once per visit, because every request counts as a view.
+- [`src/pages/guide.tsx`] Describes what the app does: change it when that changes. It quotes no statistics, and links to sources. The readings beside the tips and the ticks in the tutorial come from the user's own stats and forms (`src/lib/advice.ts`).
 - [`src/styles.css`] Colours are `light-dark()` tokens; the chart colours were checked for contrast and colour blindness on both surfaces.
 
 ## Side Effects

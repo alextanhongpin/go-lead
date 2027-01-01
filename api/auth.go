@@ -35,10 +35,10 @@ func NewAuthHandler(auth AuthUsecase, logger *slog.Logger) *AuthHandler {
 	}
 }
 
-// Register mounts the public routes from api/docs/paths/auth_*.yaml.
-func (h *AuthHandler) Register(mux *http.ServeMux) {
-	mux.HandleFunc("POST /auth/signup", h.Signup)
-	mux.HandleFunc("POST /auth/login", h.Login)
+// Register mounts the public, rate limited routes from api/docs/paths/auth_*.yaml.
+func (h *AuthHandler) Register(mux *http.ServeMux, limiter *RateLimiter) {
+	mux.Handle("POST /auth/signup", limiter.Limit(signupLimit)(http.HandlerFunc(h.Signup)))
+	mux.Handle("POST /auth/login", limiter.Limit(loginLimit)(http.HandlerFunc(h.Login)))
 }
 
 func (h *AuthHandler) Signup(w http.ResponseWriter, r *http.Request) {

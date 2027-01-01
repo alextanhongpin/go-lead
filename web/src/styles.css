@@ -257,6 +257,29 @@ kbd { font: inherit; font-size: 13px; color: var(--muted); }
 .public-form .primary { min-height: 46px; }
 .trap { position: absolute; left: -9999px; }
 
+/* Guide */
+.guide { display: grid; gap: 28px; max-width: 1000px; }
+.guide .lede { max-width: 62ch; font-size: 17px; }
+.guide p { max-width: 66ch; }
+.tabs { display: flex; gap: 4px; }
+.tabs a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--radius); color: var(--ink); text-decoration: none; font-weight: 520; }
+.tabs a:hover { background: var(--shallow); }
+.tabs a.active { background: var(--shoal); font-weight: 640; }
+.tips > li { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px 40px; align-items: start; padding: 24px 0; border-top: 1px solid var(--line); }
+.tips > li > div:first-child { display: grid; gap: 10px; }
+.now { display: grid; gap: 8px; padding: 14px 16px; background: var(--shallow); border-radius: var(--radius); }
+.now.act { background: var(--land); }
+.now p { font-weight: 560; }
+.guide blockquote { margin: 0; padding: 14px 16px; max-width: 66ch; background: var(--shallow); border-radius: var(--radius); white-space: pre-line; }
+/* The steps hang on a leadline; a done one has its mark in magenta. */
+.steps { border-left: 2px solid var(--shoal); margin-left: 7px; display: grid; gap: 36px; }
+.steps > li { position: relative; display: grid; gap: 10px; padding-left: 28px; }
+.steps > li::before { content: ""; position: absolute; left: -8px; top: 4px; width: 14px; height: 14px; background: var(--control); outline: 3px solid var(--paper); }
+.steps > .done::before { background: var(--magenta); }
+.tick { display: flex; align-items: center; gap: 6px; color: var(--magenta); font-weight: 560; }
+.helps { padding: 12px 16px; background: var(--shallow); border-radius: var(--radius); }
+.rules { display: grid; gap: 10px; padding: 20px; background: var(--land); border-radius: var(--radius); }
+
 /* Import */
 .drop { position: relative; display: grid; justify-items: center; gap: 8px; padding: 64px 20px; text-align: center; border: 2px dashed var(--control); border-radius: 10px; background: var(--shallow); cursor: pointer; }
 .drop input { position: absolute; inset: 0; opacity: 0; height: 100%; cursor: pointer; }
@@ -290,11 +313,11 @@ kbd { font: inherit; font-size: 13px; color: var(--muted); }
   .find { margin-left: auto; }
   .find kbd, .account span { display: none; }
   .account { margin: 0; padding: 0; }
-  .rail nav { position: fixed; inset: auto 0 0; z-index: 2; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; background: var(--shallow); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .rail nav { position: fixed; inset: auto 0 0; z-index: 2; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; background: var(--shallow); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
   .rail nav a { flex-direction: column; justify-content: center; gap: 2px; min-height: 58px; padding: 0; font-size: 13px; border-radius: 0; }
   #main { padding-bottom: 110px; }
   .toasts { bottom: 76px; }
-  .two, .editor, .welcome ol { grid-template-columns: minmax(0, 1fr); }
+  .tips > li, .two, .editor, .welcome ol { grid-template-columns: minmax(0, 1fr); }
   .preview { position: static; }
   .auth { grid-template-columns: minmax(0, 1fr); grid-template-rows: 180px auto; }
   .auth main { align-content: start; }

@@ -232,6 +232,9 @@ function Welcome({ newLead }: { newLead: () => void }) {
   return (
     <div className="welcome">
       <h1>Bring in your first leads</h1>
+      <p>
+        New here? <Link to="/guide/tutorial">Follow the tutorial</Link>, from the first request to the first customer.
+      </p>
       <ol>
         <li>
           <h2>Publish a request page</h2>
